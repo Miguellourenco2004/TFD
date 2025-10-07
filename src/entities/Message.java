@@ -1,8 +1,10 @@
+package entities;
+
 public class Message {
     MessageType type;
     Content content;
     int sender;
-    
+
     private Message(MessageType type, Content content, int sender) {
         this.type = type;
         this.content = content;
@@ -27,4 +29,3 @@ enum MessageType {
     Vote,
     Echo
 }
-

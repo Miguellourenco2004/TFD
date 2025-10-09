@@ -21,12 +21,17 @@ public class GroupCommunication {
     private final int listenPort;
     private final Map<String, InetSocketAddress> peers = new HashMap<>();
     private final ExecutorService receiverThreads = Executors.newCachedThreadPool();
+    private MessageListener listener;
+
+    public interface MessageListener {
+        void onMessageReceived(String message);
+    }
 
     /**
      * Initializes the node with its ID and configuration file,
      * loads peers, and starts the server to listen for incoming messages.
      *
-     * @param id the identifier of this node
+     * @param id             the identifier of this node
      * @param configFileName the path to the configuration file
      * @throws IOException if the configuration file cannot be read
      */
@@ -93,7 +98,8 @@ public class GroupCommunication {
      * Runnable that handles receiving messages from a single peer socket.
      * Reads lines continuously and prints them to the console.
      */
-    private static class ReceiverHandler implements Runnable {
+    private class ReceiverHandler implements Runnable {
+
         private final Socket socket;
 
         public ReceiverHandler(Socket socket) {
@@ -105,7 +111,10 @@ public class GroupCommunication {
             try (BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
                 String message;
                 while ((message = in.readLine()) != null) {
-                    System.out.println("Received: " + message);
+                    System.out.println("[GroupCommunication received] -> " + message);
+                    if (listener != null) {
+                        listener.onMessageReceived(message);
+                    }
                 }
             } catch (IOException e) {
                 e.printStackTrace();
@@ -136,7 +145,7 @@ public class GroupCommunication {
      */
     private void sendMessage(InetSocketAddress address, String message) {
         try (Socket socket = new Socket(address.getAddress(), address.getPort());
-             PrintWriter out = new PrintWriter(socket.getOutputStream(), true)) {
+                PrintWriter out = new PrintWriter(socket.getOutputStream(), true)) {
             out.println(message);
         } catch (IOException e) {
             System.out.println("Failed to send to " + address);
@@ -156,5 +165,10 @@ public class GroupCommunication {
         while ((line = console.readLine()) != null) {
             sendToAll(line);
         }
+    }
+
+    public void setListener(MessageListener listener) {
+        this.listener = listener;
+        System.out.println("Listener Set" + listener);
     }
 }

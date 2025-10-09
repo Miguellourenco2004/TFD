@@ -1,10 +1,12 @@
 package urb;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import comm.GroupCommunication;
-import entities.Message;
 
 public class UniformReliableBroadcast {
 
@@ -18,11 +20,13 @@ public class UniformReliableBroadcast {
     public UniformReliableBroadcast(String id, GroupCommunication gp) {
         this.id = id;
         this.gp = gp;
+
+        gp.setListener(this::deliver);
     }
 
     public void urbBroadcast(String content) {
-        gp.sendToAll(content);
         seen.add(content);
+        gp.sendToAll(content);
     }
 
     public void deliver(String content) {
@@ -35,6 +39,15 @@ public class UniformReliableBroadcast {
             delivered.add(content);
             // TODO: need to deliver instead of printing
             System.out.println("[URB delivered] -> " + content);
+        }
+    }
+
+    public void runConsole() throws IOException {
+        BufferedReader console = new BufferedReader(new InputStreamReader(System.in));
+        String line;
+        System.out.println("Type messages to send to all peers:");
+        while ((line = console.readLine()) != null) {
+            urbBroadcast(line);
         }
     }
 

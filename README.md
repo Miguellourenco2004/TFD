@@ -27,3 +27,7 @@ urb -> UniformReliableBroadcast (so tem o urb), nao sabe nada de blocos nem nada
 entities -> Block, Transaction, etc.. so tem data types
 streamlet -> Node (classe central), Blockchain, Manager dos rounds, algum algoritmo para calcular leader cenas necessarias para a logica e consenso do streamlet
 tests -> onde estao classes com mains e cenas assim para fazermos testes e tentar correr coisas
+
+### Explicação da escolha do tipo para representar blockchain nos nodes
+Como o streamlet permite a criação de multiplos branches durante a execução é muito dificil se for uma lista acho que a melhor opção seria um mapa onde a Key é o ID do bloco e o Value é o bloco em si
+Agora nisto surge um problema que é perdermos a velocidade para procurar valores usando a ideia de chain, para isso eu estava a pensar talvez criar em simultâneo uma list e ir mantendo as duas ao mesmo tempo, ainda nao tenho a certeza se é a melhor ideia ou nao mas tambem ainda falta implementar um método para manter a blockchain persistente

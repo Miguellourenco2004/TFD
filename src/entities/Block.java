@@ -1,4 +1,6 @@
 package entities;
 
-record Block(byte[] hash, int epoch, int length, Transaction[] transactions) {
+import java.util.List;
+
+public record Block(byte[] hash, int epoch, int length, List<Transaction> transactions) {
 }

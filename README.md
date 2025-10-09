@@ -12,3 +12,11 @@ demonstrator, with nodes being delayed, losing epochs, and having crash-recovery
 - Como éq aparecem divergências
 - Como eq funciona num estado inicial
 - Como eq um bloco sucede o genesis
+
+## Compilar
+javac -d bin $(find src -name "*.java")
+
+## Correr
+java -cp bin tests.Node0
+java -cp bin tests.Node1
+java -cp bin tests.Node2

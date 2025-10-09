@@ -20,3 +20,10 @@ javac -d bin $(find src -name "*.java")
 java -cp bin tests.Node0
 java -cp bin tests.Node1
 java -cp bin tests.Node2
+
+## Organização temporaria
+comm -> GroupCommuncation (so tem sockets e best-effort-broadcast), nao sabe nada mais do que isto
+urb -> UniformReliableBroadcast (so tem o urb), nao sabe nada de blocos nem nada disso recebe Message e envia Message
+entities -> Block, Transaction, etc.. so tem data types
+streamlet -> Node (classe central), Blockchain, Manager dos rounds, algum algoritmo para calcular leader cenas necessarias para a logica e consenso do streamlet
+tests -> onde estao classes com mains e cenas assim para fazermos testes e tentar correr coisas

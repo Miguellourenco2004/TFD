@@ -14,7 +14,6 @@ public class UniformReliableBroadcast {
     private final GroupCommunication gp;
 
     // TODO: both need to be changed to Message
-    private final Set<String> delivered = ConcurrentHashMap.newKeySet();
     private final Set<String> seen = ConcurrentHashMap.newKeySet();
 
     public UniformReliableBroadcast(String id, GroupCommunication gp) {
@@ -33,10 +32,7 @@ public class UniformReliableBroadcast {
         if (!seen.contains(content)) {
             seen.add(content);
             gp.sendToAll(content);
-        }
 
-        if (!delivered.contains(content)) {
-            delivered.add(content);
             // TODO: need to deliver instead of printing
             System.out.println("[URB delivered] -> " + content);
         }

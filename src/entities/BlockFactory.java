@@ -1,13 +1,13 @@
 package entities;
 
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.Collections;
 import java.util.List;
 
+import util.HashUtils;
+
 public class BlockFactory {
 
-    private static final String HASH_ALGORITHM = "SHA-1";
+    // Because i am using SHA-1
     private static final int HASH_SIZE = 20;
 
     /**
@@ -17,6 +17,7 @@ public class BlockFactory {
      */
     public static Block createGenesisBlock() {
 
+        // TODO: Don't like this random value need a better way
         byte[] zeroHash = new byte[HASH_SIZE];
 
         return new Block(zeroHash, 0, 0, Collections.emptyList());
@@ -30,8 +31,8 @@ public class BlockFactory {
      * @param length the number of the block in the proposer blockchain
      * @return the vote block
      */
-    public Block createVoteBlock(Block parent, int epoch, int length) {
-        byte[] parentHash = computeHash(parent);
+    public static Block createVoteBlock(Block parent, int epoch, int length) {
+        byte[] parentHash = HashUtils.computeHash(parent);
 
         if (parentHash != null) {
             return new Block(parentHash, epoch, length, Collections.emptyList());
@@ -49,31 +50,11 @@ public class BlockFactory {
      * @param transactions a list of transactions to be in the block
      * @return the propose block
      */
-    public Block createProposeBlock(Block parent, int epoch, int length, List<Transaction> transactions) {
-        byte[] parentHash = computeHash(parent);
+    public static Block createProposeBlock(Block parent, int epoch, int length, List<Transaction> transactions) {
+        byte[] parentHash = HashUtils.computeHash(parent);
 
         if (parentHash != null) {
             return new Block(parentHash, epoch, length, transactions);
-        }
-
-        return null;
-    }
-
-    /**
-     * Computes the hash of a block for the chosen algorithm
-     * 
-     * @param parent the parent block
-     * @return the byte[] of the hash based on specified algorithm
-     *         returns null if there was an error
-     */
-    private byte[] computeHash(Block parent) {
-
-        try {
-            MessageDigest md = MessageDigest.getInstance(HASH_ALGORITHM);
-            return md.digest(parent.hash());
-        } catch (NoSuchAlgorithmException e) {
-            e.printStackTrace();
-            System.out.println("\n!!! ALGORITHM " + HASH_ALGORITHM + " NOT FOUND !!!");
         }
 
         return null;

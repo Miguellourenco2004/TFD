@@ -1,10 +1,12 @@
 package streamlet;
 
 import java.util.HashMap;
+import java.util.HexFormat;
 
 import entities.Block;
 import entities.BlockFactory;
 import streamlet.interfaces.LeaderSelectorStrategy;
+import util.HashUtils;
 
 public class Node {
 
@@ -12,7 +14,12 @@ public class Node {
     private final int numNodes;
     private int round;
     private final LeaderSelectorStrategy strategy;
+
+    // Mapping of Hashed Block has a Key and the Block
     private HashMap<String, Block> blockchain;
+
+    // Head of the blockchain
+    private Block head;
 
     public Node(String id, int numNodes, LeaderSelectorStrategy strategy) {
         this.id = id;
@@ -20,8 +27,13 @@ public class Node {
         this.numNodes = numNodes;
         this.strategy = strategy;
 
+        Block genesisBlock = BlockFactory.createGenesisBlock();
+
         blockchain = new HashMap<>();
-        blockchain.put("genesis", BlockFactory.createGenesisBlock());
+        byte[] genesisBlockHash = HashUtils.computeHash(genesisBlock);
+        blockchain.put(HexFormat.of().formatHex(genesisBlockHash), genesisBlock);
+
+        this.head = genesisBlock;
     }
 
     /**
@@ -48,6 +60,7 @@ public class Node {
 
     // TODO: Mechanism for block proposing
     private void proposeBlock() {
+        // BlockFactory.createProposeBlock(null, round, numNodes, null)
         throw new UnsupportedOperationException("Unimplemented method 'Node.java -> proposeBlock'");
     }
 

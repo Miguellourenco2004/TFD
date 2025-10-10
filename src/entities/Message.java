@@ -20,7 +20,7 @@ public class Message {
     }
 
     public static Message echo(Message message, int sender) {
-        return new Message(MessageType.Vote, new MessageContent(message), sender);
+        return new Message(MessageType.Echo, new MessageContent(message), sender);
     }
 }
 

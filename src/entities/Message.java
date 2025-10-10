@@ -1,27 +1,50 @@
 package entities;
 
-public class Message {
-    MessageType type;
-    Content content;
-    int sender;
+import java.io.Serializable;
 
-    private Message(MessageType type, Content content, int sender) {
+import java.util.List;
+
+public class Message implements Serializable {
+    public final MessageType type;
+    public final Content content;
+    public final int sender;
+    public final int messageId;
+
+    private Message(MessageType type, Content content, int sender, int messageId) {
         this.type = type;
         this.content = content;
         this.sender = sender;
+        this.messageId = messageId;
     }
 
-    public static Message propose(Block block, int sender) {
-        return new Message(MessageType.Propose, new BlockContent(block), sender);
+    public static Message propose(Block block, int sender, int messageId) {
+        return new Message(MessageType.Propose, new BlockContent(block), sender, messageId);
     }
 
-    public static Message vote(Block block, int sender) {
-        return new Message(MessageType.Vote, new BlockContent(block), sender);
+    public static Message vote(Block block, int sender, int messageId) {
+        return new Message(MessageType.Vote, new BlockContent(block), sender, messageId);
     }
 
-    public static Message echo(Message message, int sender) {
-        return new Message(MessageType.Echo, new MessageContent(message), sender);
+    public static Message echo(Message message, int sender, int messageId) {
+        return new Message(MessageType.Echo, new MessageContent(message), sender, messageId);
     }
+
+    public static Message test(String text, int sender, int messageId) {
+        Transaction t = new Transaction(sender, sender, messageId, text);
+        Block block = new Block(new byte[0], 0, 1, List.of(t));
+        return new Message(MessageType.Echo, new BlockContent(block), sender, messageId);
+    }
+
+    @Override
+    public String toString() {
+        return "Message{" +
+            "type=" + type +
+            ", sender=" + sender +
+            ", messageId=" + messageId +
+            ", content=" + content +
+            '}';
+    }
+
 }
 
 enum MessageType {

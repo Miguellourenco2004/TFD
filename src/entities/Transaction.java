@@ -1,4 +1,6 @@
 package entities;
 
-record Transaction(int sender, int receiver, int id, double amount) {
+import java.io.Serializable;
+
+record Transaction(int sender, int receiver, int id, String amount) implements Serializable {
 }

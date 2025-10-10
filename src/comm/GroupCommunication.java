@@ -1,9 +1,12 @@
 package comm;
 
+
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.io.PrintWriter;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
@@ -12,6 +15,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+
+import entities.Message;
 
 public class GroupCommunication {
 
@@ -24,7 +29,7 @@ public class GroupCommunication {
     private MessageListener listener;
 
     public interface MessageListener {
-        void onMessageReceived(String message);
+        void onMessageReceived(Message message);
     }
 
     /**
@@ -108,15 +113,15 @@ public class GroupCommunication {
 
         @Override
         public void run() {
-            try (BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
-                String message;
-                while ((message = in.readLine()) != null) {
-                    System.out.println("[GroupCommunication received] -> " + message);
+            try (ObjectInputStream in = new ObjectInputStream(socket.getInputStream())) {
+                Object obj = in.readObject();
+                if (obj instanceof Message message) {
+                    System.out.println("[GroupCommunication received] -> " + message.toString());
                     if (listener != null) {
                         listener.onMessageReceived(message);
                     }
                 }
-            } catch (IOException e) {
+            } catch (IOException | ClassNotFoundException e) {
                 e.printStackTrace();
             }
         }
@@ -128,7 +133,7 @@ public class GroupCommunication {
      *
      * @param message the message to broadcast to all peers
      */
-    public void sendToAll(String message) {
+    public void sendToAll(Message message) {
         for (Map.Entry<String, InetSocketAddress> entry : peers.entrySet()) {
             if (!entry.getKey().equals(id)) { // skip self
                 sendMessage(entry.getValue(), message);
@@ -143,29 +148,30 @@ public class GroupCommunication {
      * @param address the InetSocketAddress of the peer
      * @param message the message to send
      */
-    private void sendMessage(InetSocketAddress address, String message) {
+    private void sendMessage(InetSocketAddress address, Message message) {
         try (Socket socket = new Socket(address.getAddress(), address.getPort());
-                PrintWriter out = new PrintWriter(socket.getOutputStream(), true)) {
-            out.println(message);
+                ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream())) {
+            out.writeObject(message);
+            out.flush();
         } catch (IOException e) {
             System.out.println("Failed to send to " + address);
         }
     }
 
-    /**
-     * Reads user input from the console and broadcasts it to all peers.
-     * This method blocks until the user closes the console.
-     *
-     * @throws IOException if there is an error reading from the console
-     */
-    public void runConsole() throws IOException {
-        BufferedReader console = new BufferedReader(new InputStreamReader(System.in));
-        String line;
-        System.out.println("Type messages to send to all peers:");
-        while ((line = console.readLine()) != null) {
-            sendToAll(line);
-        }
-    }
+    // /**
+    //  * Reads user input from the console and broadcasts it to all peers.
+    //  * This method blocks until the user closes the console.
+    //  *
+    //  * @throws IOException if there is an error reading from the console
+    //  */
+    // public void runConsole() throws IOException {
+    //     BufferedReader console = new BufferedReader(new InputStreamReader(System.in));
+    //     String line;
+    //     System.out.println("Type messages to send to all peers:");
+    //     while ((line = console.readLine()) != null) {
+    //         sendToAll(line);
+    //     }
+    // }
 
     public void setListener(MessageListener listener) {
         this.listener = listener;

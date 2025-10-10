@@ -2,13 +2,14 @@ package entities;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.Serializable;
 import java.nio.ByteBuffer;
 import java.util.List;
 
 import util.ByteSerializable;
 
 public record Block(byte[] parentHash, int epoch, int length, List<Transaction> transactions)
-        implements ByteSerializable {
+        implements ByteSerializable, Serializable {
 
     public byte[] toBytes() {
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {

@@ -1,6 +1,8 @@
 package entities;
 
-public sealed interface Content permits BlockContent, MessageContent {
+import java.io.Serializable;
+
+public sealed interface Content extends Serializable permits BlockContent, MessageContent {
 }
 
 record BlockContent(Block block) implements Content {

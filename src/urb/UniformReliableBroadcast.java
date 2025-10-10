@@ -7,14 +7,16 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import comm.GroupCommunication;
+import entities.Message;
 
 public class UniformReliableBroadcast {
 
     private final String id;
     private final GroupCommunication gp;
 
-    // TODO: both need to be changed to Message
-    private final Set<String> seen = ConcurrentHashMap.newKeySet();
+    public record MessagePair(String authorId, String MessageId) { }
+
+    private final Set<MessagePair> seen = ConcurrentHashMap.newKeySet();
 
     public UniformReliableBroadcast(String id, GroupCommunication gp) {
         this.id = id;
@@ -23,18 +25,21 @@ public class UniformReliableBroadcast {
         gp.setListener(this::deliver);
     }
 
-    public void urbBroadcast(String content) {
-        seen.add(content);
-        gp.sendToAll(content);
+    public void urbBroadcast(Message msg) {
+        var mp = new MessagePair(""+msg.sender, ""+msg.messageId);
+        seen.add(mp);
+        gp.sendToAll(msg);
     }
 
-    public void deliver(String content) {
-        if (!seen.contains(content)) {
-            seen.add(content);
-            gp.sendToAll(content);
+    public void deliver(Message msg) {
+        var mp = new MessagePair(""+msg.sender, ""+msg.messageId);
+        if (!seen.contains(new MessagePair(""+msg.sender, ""+msg.messageId))) {
+            seen.add(mp);
+            // TBD: wrap this in an echo type or not
+            gp.sendToAll(msg);
 
             // TODO: need to deliver instead of printing
-            System.out.println("[URB delivered] -> " + content);
+            System.out.println("[URB delivered] -> " + msg.toString());
         }
     }
 
@@ -43,8 +48,8 @@ public class UniformReliableBroadcast {
         String line;
         System.out.println("Type messages to send to all peers:");
         while ((line = console.readLine()) != null) {
-            urbBroadcast(line);
+            Message msg = Message.test(line, 1, 2);
+            urbBroadcast(msg);
         }
     }
-
 }

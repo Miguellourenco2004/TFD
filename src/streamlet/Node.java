@@ -10,7 +10,7 @@ import util.HashUtils;
 
 public class Node {
 
-    private final String id;
+    private final int id;
     private final int numNodes;
     private int round;
     private final LeaderSelectorStrategy strategy;
@@ -21,7 +21,7 @@ public class Node {
     // Head of the blockchain
     private Block head;
 
-    public Node(String id, int numNodes, LeaderSelectorStrategy strategy) {
+    public Node(int id, int numNodes, LeaderSelectorStrategy strategy, UniformReliableBroadcast urb) {
         this.id = id;
         this.round = 0;
         this.numNodes = numNodes;
@@ -41,7 +41,7 @@ public class Node {
      * 
      * @return the ID of the leader in the current round
      */
-    private String checkLeader() {
+    private int checkLeader() {
         return strategy.showLeaderId(round, numNodes);
     }
 
@@ -49,8 +49,8 @@ public class Node {
      * Starts a new round by proposing a block if it is leader or voting otherwise
      */
     public void startRound() {
-        String leaderID = checkLeader();
-        if (id.equals(leaderID)) {
+        int leaderID = checkLeader();
+        if (id == leaderID) {
             proposeBlock();
         } else {
             voteBlock();

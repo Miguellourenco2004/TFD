@@ -8,8 +8,8 @@ import streamlet.interfaces.LeaderSelectorStrategy;
 public class RoundRobinLeaderSelector implements LeaderSelectorStrategy {
 
     @Override
-    public String showLeaderId(int numRounds, int numNodes) {
-        return String.valueOf(numRounds % numNodes);
+    public int showLeaderId(int numRounds, int numNodes) {
+        return numRounds % numNodes;
     }
 
 }

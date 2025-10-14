@@ -9,6 +9,6 @@ public interface LeaderSelectorStrategy {
      * @param numNodes the number of nodes in the system
      * @return the ID of the leader for the round
      */
-    String showLeaderId(int round, int numNodes);
+    int showLeaderId(int round, int numNodes);
 
 }

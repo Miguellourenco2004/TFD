@@ -12,6 +12,7 @@ public class Block {
     private final List<Transaction> transactions;
     private final List<Block> children;
     private final int epoch;
+    private final int length;
     private boolean notarized;
     private boolean finalized;
 
@@ -19,6 +20,7 @@ public class Block {
         this.parentId = parentId;
         this.transactions = transactions;
         this.epoch = epoch;
+        this.length = length;
         this.children = new ArrayList<>();
         this.notarized = false;
         this.finalized = false;
@@ -47,6 +49,10 @@ public class Block {
 
     public int getEpoch() {
         return epoch;
+    }
+
+    public int getLength() {
+        return length;
     }
 
     public List<Block> getChildren() {

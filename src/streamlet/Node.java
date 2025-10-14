@@ -1,7 +1,5 @@
 package streamlet;
 
-import java.util.HashMap;
-import java.util.HexFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Collections;
@@ -12,7 +10,6 @@ import entities.Message;
 import entities.Transaction;
 import entities.BlockFactory;
 import streamlet.interfaces.LeaderSelectorStrategy;
-import util.HashUtils;
 
 public class Node {
 
@@ -61,9 +58,11 @@ public class Node {
     }
 
     private void proposeBlock() {
-        // TODO: This is temporary
-        String parentId = null;
-        Block block = BlockFactory.createProposeBlock(parentId, collectTransactions(), round, numNodes);
+        Block parent = blockchain.getLongestNotarizedChainHead();
+        String parentId = parent.getId();
+        int newLength = parent.getLength() + 1;
+        Block block = BlockFactory.createProposeBlock(parentId, collectTransactions(), round, newLength);
+        blockchain.addBlock(block);
 
         Message message = Message.propose(block, id, messageCount++);
         urb.urbBroadcast(message);

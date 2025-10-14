@@ -72,4 +72,47 @@ public class Blockchain {
             System.out.println(" " + b);
         }
     }
+
+    public Block getLongestNotarizedChainHead() {
+        Block root = finalizedBlock != null ? finalizedBlock : genesis;
+        Block best = root;
+        int bestLength = 0;
+
+        for (Block b : blocks.values()) {
+            if (!b.isNotarized())
+                continue;
+
+            if (!isDescendantOf(b, root))
+                continue;
+
+            int length = getChainLengthSince(b, root);
+            // Returns the first longest notarized branch
+            if (length > bestLength) {
+                best = b;
+                bestLength = length;
+            }
+        }
+
+        return best;
+    }
+
+    private boolean isDescendantOf(Block block, Block ancestor) {
+        Block current = block;
+        while (current != null) {
+            if (current.getId().equals(ancestor.getId()))
+                return true;
+            current = blocks.get(current.getParentId());
+        }
+        return false;
+    }
+
+    private int getChainLengthSince(Block block, Block ancestor) {
+        int length = 0;
+        Block current = block;
+        while (current != null && !current.getId().equals(ancestor.getId())) {
+            length++;
+            current = blocks.get(current.getParentId());
+        }
+        return length;
+    }
 }

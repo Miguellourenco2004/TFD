@@ -11,7 +11,6 @@ public class BlockFactory {
      * @return a genesis block with every parameter as 0
      */
     public static Block createGenesisBlock() {
-
         return new Block(null, Collections.emptyList(), 0, 0);
     }
 
@@ -24,7 +23,6 @@ public class BlockFactory {
      * @return the vote block
      */
     public static Block createVoteBlock(String parent, int epoch, int length) {
-
         if (parent != null) {
             return new Block(parent, Collections.emptyList(), epoch, length);
         }

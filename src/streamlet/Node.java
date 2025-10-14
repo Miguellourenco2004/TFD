@@ -25,26 +25,17 @@ public class Node {
     private final UniformReliableBroadcast urb;
 
     // Mapping of Hashed Block has a Key and the Block
-    private HashMap<String, Block> blockchain;
-
-    // Head of the blockchain
-    private Block head;
+    private Blockchain blockchain;
 
     public Node(int id, int numNodes, LeaderSelectorStrategy strategy, UniformReliableBroadcast urb) {
         this.id = id;
         this.round = 0;
         this.numNodes = numNodes;
         this.strategy = strategy;
-
         this.urb = urb;
 
         Block genesisBlock = BlockFactory.createGenesisBlock();
-
-        blockchain = new HashMap<>();
-        byte[] genesisBlockHash = HashUtils.computeHash(genesisBlock);
-        blockchain.put(HexFormat.of().formatHex(genesisBlockHash), genesisBlock);
-
-        this.head = genesisBlock;
+        this.blockchain = new Blockchain(genesisBlock);
     }
 
     /**
@@ -70,7 +61,9 @@ public class Node {
     }
 
     private void proposeBlock() {
-        Block block = BlockFactory.createProposeBlock(null, round, numNodes, collectTransactions());
+        // TODO: This is temporary
+        String parentId = null;
+        Block block = BlockFactory.createProposeBlock(parentId, collectTransactions(), round, numNodes);
 
         Message message = Message.propose(block, id, messageCount++);
         urb.urbBroadcast(message);
@@ -80,7 +73,7 @@ public class Node {
 
     private List<Transaction> collectTransactions() {
         List<Transaction> transactions;
-        synchronized(pendingTransactions) {
+        synchronized (pendingTransactions) {
             transactions = new ArrayList<Transaction>(pendingTransactions);
             pendingTransactions.clear();
         }
@@ -89,7 +82,7 @@ public class Node {
 
     private void voteBlock() {
         // TODO: Wait for propose block to vote on.
-        
+
         if (shouldVote()) {
             Message msg = Message.vote(null, id, messageCount++);
             urb.urbBroadcast(msg);

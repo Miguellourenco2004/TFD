@@ -45,10 +45,17 @@ public class Message implements Serializable {
             '}';
     }
 
+
+
+
+
+        public Block getBlock() {
+            if (content instanceof BlockContent bc) {
+                return bc.block();
+            }
+            return null;
+        }
+
+
 }
 
-enum MessageType {
-    Propose,
-    Vote,
-    Echo
-}

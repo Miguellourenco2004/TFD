@@ -8,10 +8,14 @@ import entities.Block;
 
 public class Blockchain {
 
+    private class BlockWrapper {
+        Block block;
+        int nVotes;
+        boolean notarized;
+    }
+
     private final Map<String, Block> blocks;
-    private final Block genesis;
-    private Block finalizedBlock;
-    private final Set<String> heads;
+    private Block head;
 
     public Blockchain(Block genesis) {
         this.genesis = genesis;

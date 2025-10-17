@@ -16,7 +16,8 @@ public class Node {
     private final int id;
     private int messageCount = 0;
     private final int numNodes;
-    private int round;
+    private static final EPOCH_LEN = DELTA*ROUND*2
+    private int epoch;
     private final LeaderSelectorStrategy strategy;
     private final List<Transaction> pendingTransactions = Collections.synchronizedList(new ArrayList<>());
     private final UniformReliableBroadcast urb;
@@ -26,7 +27,7 @@ public class Node {
 
     public Node(int id, int numNodes, LeaderSelectorStrategy strategy, UniformReliableBroadcast urb) {
         this.id = id;
-        this.round = 0;
+        this.epoch = 1;
         this.numNodes = numNodes;
         this.strategy = strategy;
         this.urb = urb;
@@ -42,6 +43,7 @@ public class Node {
      * @return the ID of the leader in the current round
      */
     private int checkLeader() {
+        // TODO: Change to a hash function 
         return strategy.showLeaderId(round, numNodes);
     }
 
@@ -55,21 +57,18 @@ public class Node {
         } else {
             voteBlock();
         }
-        round++;
+        epoch++;
     }
 
     private void proposeBlock() {
         Block parent = blockchain.getLongestNotarizedChainHead();
-        String parentId = parent.getId();
-        int newLength = parent.getLength() + 1;
-        Block block = BlockFactory.createProposeBlock(parentId, collectTransactions(), round, newLength);
-        blockchain.addBlock(block);
+        String parentHash = parent.getHash();
+        Block block = BlockFactory.createProposeBlock(parentHash, collectTransactions(), epoch);
 
         Message message = Message.propose(block, id, messageCount++);
         urb.urbBroadcast(message);
-
-        // TODO: Wait for votes
-
+        
+        // blockchain.addBlock(block);
     }
 
     private List<Transaction> collectTransactions() {
@@ -82,18 +81,38 @@ public class Node {
     }
 
     private void voteBlock() {
-        // TODO: Wait for propose block to vote on.
-
+        Block newBlock = getPropose();
+        if (newBlock == null) return;
+        
         if (shouldVote()) {
-            Message msg = Message.vote(null, id, messageCount++);
+            Message msg = Message.vote(newBlock, id, messageCount++);
             urb.urbBroadcast(msg);
+            vote(newBlock);
         }
+    }
 
-        // TODO: Wait for votes.
+    private Block getPropose() {
+        if (!lastPropose.check()) {
+            conditional.variable.awaitNanos(1e9*EPOCH_LEN);
+            if (!lastPropose.check()) return null;
+        }
     }
 
     private boolean shouldVote() {
         // TODO: Implement
         return false;
+    }
+
+
+    private void onDeliver(Message msg) {
+        switch msg.type {
+                case MessageType.Propose -> {
+                    // TODO: Send to propose queue
+                }
+                case MessageType.Vote -> {
+                    // TODO: Store vote
+                }
+                // FIX: case MessageType.Echo -> {}
+            }
     }
 }

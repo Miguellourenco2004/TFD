@@ -7,14 +7,10 @@ import util.HashUtils;
 
 public class Block {
 
-    private final String id;
-    private final String parentId;
-    private final List<Transaction> transactions;
-    private final List<Block> children;
-    private final int epoch;
-    private final int length;
-    private boolean notarized;
-    private boolean finalized;
+    // private final String id;
+    public final String parentHash;
+    public final List<Transaction> transactions;
+    public final int epoch;
 
     public Block(String parentId, List<Transaction> transactions, int epoch, int length) {
         this.parentId = parentId;

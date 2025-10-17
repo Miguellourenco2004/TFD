@@ -20,9 +20,6 @@ public class Node0 {
 
         Node node = new Node(0, numNodes, strategy, urb);
 
-        // Add some transactions
-        node.addTransaction(new Transaction(0, 1, 1, "TX0-A"));
-        node.addTransaction(new Transaction(0, 2, 2, "TX0-B"));
 
         System.out.println("[Node 0] Running...");
 
@@ -32,6 +29,6 @@ public class Node0 {
             Thread.sleep(500); // small delay to simulate message delivery
         }
 
-        System.out.println("[Node 0] Head: " + node.getHeadHash());
+        System.out.println("[Node 0] Head: " + node);
     }
 }

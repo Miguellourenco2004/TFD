@@ -35,6 +35,7 @@ public class Node {
         this.blockchain = new Blockchain(genesisBlock);
     }
 
+
     /**
      * Checks the ID of the leader in the current round
      * 
@@ -68,6 +69,7 @@ public class Node {
         urb.urbBroadcast(message);
 
         // TODO: Wait for votes
+
     }
 
     private List<Transaction> collectTransactions() {

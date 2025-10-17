@@ -27,4 +27,19 @@ public class HashUtils {
         return null;
     }
 
+    public static String sha1(String input) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance(HASH_ALGORITHM);
+            byte[] hashBytes = digest.digest(input.getBytes("UTF-8"));
+            StringBuilder hex = new StringBuilder();
+            for (byte b : hashBytes) {
+                // %02x = Hexadecimal
+                hex.append(String.format("%02x", b));
+            }
+            return hex.toString();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
 }

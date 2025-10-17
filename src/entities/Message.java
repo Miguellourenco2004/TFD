@@ -31,18 +31,18 @@ public class Message implements Serializable {
 
     public static Message test(String text, int sender, int messageId) {
         Transaction t = new Transaction(sender, sender, messageId, text);
-        Block block = new Block(new byte[0], 0, 1, List.of(t));
+        Block block = new Block(null, List.of(t), 0, 1);
         return new Message(MessageType.Echo, new BlockContent(block), sender, messageId);
     }
 
     @Override
     public String toString() {
         return "Message{" +
-            "type=" + type +
-            ", sender=" + sender +
-            ", messageId=" + messageId +
-            ", content=" + content +
-            '}';
+                "type=" + type +
+                ", sender=" + sender +
+                ", messageId=" + messageId +
+                ", content=" + content +
+                '}';
     }
 
 

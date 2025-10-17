@@ -3,12 +3,7 @@ package entities;
 import java.util.Collections;
 import java.util.List;
 
-import util.HashUtils;
-
 public class BlockFactory {
-
-    // Because i am using SHA-1
-    private static final int HASH_SIZE = 20;
 
     /**
      * Creates a genesis block with every parameter as 0
@@ -16,11 +11,7 @@ public class BlockFactory {
      * @return a genesis block with every parameter as 0
      */
     public static Block createGenesisBlock() {
-
-        // TODO: Don't like this random value need a better way
-        byte[] zeroHash = new byte[HASH_SIZE];
-
-        return new Block(zeroHash, 0, 0, Collections.emptyList());
+        return new Block(null, Collections.emptyList(), 0, 0);
     }
 
     /**
@@ -31,11 +22,9 @@ public class BlockFactory {
      * @param length the number of the block in the proposer blockchain
      * @return the vote block
      */
-    public static Block createVoteBlock(Block parent, int epoch, int length) {
-        byte[] parentHash = HashUtils.computeHash(parent);
-
-        if (parentHash != null) {
-            return new Block(parentHash, epoch, length, Collections.emptyList());
+    public static Block createVoteBlock(String parent, int epoch, int length) {
+        if (parent != null) {
+            return new Block(parent, Collections.emptyList(), epoch, length);
         }
 
         return null;
@@ -50,13 +39,10 @@ public class BlockFactory {
      * @param transactions a list of transactions to be in the block
      * @return the propose block
      */
-    public static Block createProposeBlock(Block parent, int epoch, int length, List<Transaction> transactions) {
-        byte[] parentHash = HashUtils.computeHash(parent);
-
-        if (parentHash != null) {
-            return new Block(parentHash, epoch, length, transactions);
+    public static Block createProposeBlock(String parent, List<Transaction> transactions, int epoch, int length) {
+        if (parent != null) {
+            return new Block(parent, transactions, epoch, length);
         }
-
         return null;
     }
 

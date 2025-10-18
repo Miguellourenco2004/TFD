@@ -6,37 +6,31 @@ import java.util.List;
 import util.HashUtils;
 
 public class Block {
+    private final String parentHash;
+    private final List<Transaction> transactions;
+    private final int epoch;
+    private int length;
 
-    // private final String id;
-    public final String parentHash;
-    public final List<Transaction> transactions;
-    public final int epoch;
-
-    public Block(String parentId, List<Transaction> transactions, int epoch, int length) {
-        this.parentId = parentId;
+    public Block(String parentHash, List<Transaction> transactions, int epoch, int length) {
+        this.parentHash = parentHash;
         this.transactions = transactions;
         this.epoch = epoch;
         this.length = length;
-        this.children = new ArrayList<>();
-        this.notarized = false;
-        this.finalized = false;
+    }
 
-        // This is for making the ID (based on Hashed Block)
+    public String hash() {
         StringBuilder sb = new StringBuilder();
-        sb.append(parentId == null ? "null" : parentId);
+        sb.append(parentHash == null ? "null" : parentHash);
         sb.append(epoch);
+        sb.append(length);
         for (Transaction tx : transactions) {
             sb.append(tx.toString());
         }
-        this.id = HashUtils.sha1(sb.toString());
+        return HashUtils.sha1(sb.toString());
     }
 
-    public String getId() {
-        return id;
-    }
-
-    public String getParentId() {
-        return parentId;
+    public String getParentHash() {
+        return parentHash;
     }
 
     public List<Transaction> getTransactions() {
@@ -51,32 +45,9 @@ public class Block {
         return length;
     }
 
-    public List<Block> getChildren() {
-        return children;
-    }
-
-    public boolean isNotarized() {
-        return notarized;
-    }
-
-    public void setNotarized(boolean notarized) {
-        this.notarized = notarized;
-    }
-
-    public boolean isFinalized() {
-        return finalized;
-    }
-
-    public void setFinalized(boolean finalized) {
-        this.finalized = finalized;
-    }
-
-    public void addChild(Block child) {
-        children.add(child);
-    }
-
     @Override
     public String toString() {
-        return String.format("Block{id=%s, epoch=%d, notarized=%b, finalized=%b}", id, epoch, notarized, finalized);
+        // TODO: This is missing attributes
+        return String.format("Block{parentHash=%s, epoch=%d}", parentHash, epoch);
     }
 }

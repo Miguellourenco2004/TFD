@@ -4,119 +4,106 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.List;
+import java.util.Collections;
+import java.util.stream.Collectors;
+
 import entities.Block;
 
 public class Blockchain {
 
     private class BlockWrapper {
-        Block block;
-        int nVotes;
-        boolean notarized;
-    }
+        final Block block;
+        private int nVotes = 1;
+        private boolean notarized = false;
 
-    private final Map<String, Block> blocks;
-    private Block head;
-
-    public Blockchain(Block genesis) {
-        this.genesis = genesis;
-        this.blocks = new HashMap<>();
-        this.blocks.put(genesis.getId(), genesis);
-        this.heads = new HashSet<>();
-        this.heads.add(genesis.getId());
-    }
-
-    public boolean addBlock(Block block) {
-        Block parent = blocks.get(block.getParentId());
-        if (parent == null) {
-            System.out.println("Parent not found for block " + block.getId());
-            return false;
+        public BlockWrapper(Block block) {
+            this.block = block;
         }
-        parent.addChild(block);
-        blocks.put(block.getId(), block);
 
-        heads.remove(parent.getId());
-        heads.add(block.getId());
-        return true;
-    }
+        synchronized void vote() {
+            if (++nVotes == consensusThreshold) notarize();
+        }
 
-    public void markNotarized(String blockId) {
-        Block block = blocks.get(blockId);
-        if (block != null) {
-            block.setNotarized(true);
-            tryFinalize(block);
+        void notarize() {
+            // TODO: How to finalize? Here? After we call this?
+            notarized = true;
         }
     }
 
-    public void tryFinalize(Block b3) {
-        Block b2 = blocks.get(b3.getParentId());
-        if (b2 == null || !b2.isNotarized()) {
-            return;
-        }
+    private final Map<String, BlockWrapper> blocks = new HashMap<>();
+    private Block finalizedHead;
+    private final int consensusThreshold;
 
-        Block b1 = blocks.get(b2.getParentId());
-        if (b1 == null || !b1.isNotarized()) {
-            return;
-        }
-
-        b1.setFinalized(true);
-        finalizedBlock = b1;
+    public Blockchain(Block genesis, int consensusThreshold) {
+        this.finalizedHead = genesis;
+        this.consensusThreshold = consensusThreshold;
+        // TBD: Do we need to put the genesis? We never search for it either way
+        // this.blocks.put(genesis.getId(), genesis);
     }
+
+    public void addBlock(Block block) {
+        BlockWrapper bw = new BlockWrapper(block);
+        blocks.put(block.hash(), bw);
+    }
+
+    public synchronized void vote(Block block) {
+        // TBD: Do we assume that if a block is notarized,
+        //      the whole chain is?
+        String hash = block.hash();
+        if (longestNotarized().contains(hash)) {
+            blocks.get(hash).vote();
+        }
+    }
+
+    private List<Block> longestNotarized() {
+        return blocks.values().stream()
+            .filter(bw -> bw.notarized)
+            .map(bw -> bw.block)
+            .collect(Collectors.groupingBy(Block::getLength))  
+            .entrySet().stream()
+            .max(Map.Entry.comparingByKey())
+            .map(Map.Entry::getValue)
+            .orElse(Collections.emptyList());
+    }
+
+    // public void tryFinalize(Block b3) {
+    //     Block b2 = blocks.get(b3.getParentId());
+    //     if (b2 == null || !b2.isNotarized()) {
+    //         return;
+    //     }
+
+    //     Block b1 = blocks.get(b2.getParentId());
+    //     if (b1 == null || !b1.isNotarized()) {
+    //         return;
+    //     }
+
+    //     b1.setFinalized(true);
+    //     finalizedhead = b1;
+    // }
 
     public Block getBlock(String id) {
-        return blocks.get(id);
+        return blocks.get(id).block;
     }
 
     public Block getFinalizedBlock() {
-        return finalizedBlock;
+        return finalizedHead;
     }
 
     public void printBlockchain() {
         System.out.println("Blockchain:");
-        for (Block b : blocks.values()) {
-            System.out.println(" " + b);
-        }
+        printChain(finalizedHead);
     }
 
-    public Block getLongestNotarizedChainHead() {
-        Block root = finalizedBlock != null ? finalizedBlock : genesis;
-        Block best = root;
-        int bestLength = 0;
-
-        for (Block b : blocks.values()) {
-            if (!b.isNotarized())
-                continue;
-
-            if (!isDescendantOf(b, root))
-                continue;
-
-            int length = getChainLengthSince(b, root);
-            // Returns the first longest notarized branch
-            if (length > bestLength) {
-                best = b;
-                bestLength = length;
-            }
+    private void printChain(Block block) {
+        if (block.getParentHash() == null) {
+            System.out.println("Genesis");
+            return;
         }
-
-        return best;
-    }
-
-    private boolean isDescendantOf(Block block, Block ancestor) {
-        Block current = block;
-        while (current != null) {
-            if (current.getId().equals(ancestor.getId()))
-                return true;
-            current = blocks.get(current.getParentId());
-        }
-        return false;
-    }
-
-    private int getChainLengthSince(Block block, Block ancestor) {
-        int length = 0;
-        Block current = block;
-        while (current != null && !current.getId().equals(ancestor.getId())) {
-            length++;
-            current = blocks.get(current.getParentId());
-        }
-        return length;
+        
+        // TBD: We can switch these two lines depending on
+        // what we want to be printed last.
+        printChain(blocks.get(block.getParentHash()).block);
+        System.out.println(block.toString());
     }
 }

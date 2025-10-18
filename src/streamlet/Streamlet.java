@@ -19,7 +19,9 @@ public class Streamlet {
         // Node node = new Node(id, n, new RoundRobinLeaderSelector());
 
         while (true) {
-            //  node.startRound();
+            long startTime = System.nanoTime();
+            node.startRound();
+            thread.sleep(2e3-(System.nanoTime()-startTime)*1e3);
         } 
     }
 

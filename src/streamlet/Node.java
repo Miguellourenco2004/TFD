@@ -16,7 +16,7 @@ public class Node {
     private final int id;
     private int messageCount = 0;
     private final int numNodes;
-    private static final EPOCH_LEN = DELTA*ROUND*2
+    private static final int EPOCH_LEN = DELTA*ROUND*2;
     private int epoch;
     private final LeaderSelectorStrategy strategy;
     private final List<Transaction> pendingTransactions = Collections.synchronizedList(new ArrayList<>());
@@ -93,7 +93,7 @@ public class Node {
 
     private Block getPropose() {
         if (!lastPropose.check()) {
-            conditional.variable.awaitNanos(1e9*EPOCH_LEN);
+            conditionalVariable.awaitNanos(1e9*EPOCH_LEN);
             if (!lastPropose.check()) return null;
         }
     }
@@ -105,14 +105,14 @@ public class Node {
 
 
     private void onDeliver(Message msg) {
-        switch msg.type {
-                case MessageType.Propose -> {
+        switch (msg.type) {
+                case Propose -> {
                     // TODO: Send to propose queue
                 }
-                case MessageType.Vote -> {
+                case Vote -> {
                     // TODO: Store vote
                 }
-                // FIX: case MessageType.Echo -> {}
+                // FIX: case Echo -> {}
             }
     }
 }

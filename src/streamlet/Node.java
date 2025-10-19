@@ -106,7 +106,7 @@ this.blockchain = new Blockchain(genesisBlock, consensusThreshold);
         Block newBlock = getPropose();
         if (newBlock == null) return;
         
-        if (shouldVote(newBlock)) {
+        if (blockchain.shouldVote(newBlock)) {
             Message msg = Message.vote(newBlock, id, messageCount++);
             urb.urbBroadcast(msg);
             blockchain.vote(newBlock);
@@ -139,39 +139,6 @@ return
     }
 
 
-    private boolean shouldVote(Block block) {
-
-        String parentHash = block.getParentHash();
-
-
-        Block parent = blockchain.getBlock(parentHash);
-
-
-
-        if (parent == null) {
-            return false;
-        }
-
-
-
-        Block finalized = blockchain.getFinalizedBlock();
-        if (finalized.hash().equals(block.hash())) {
-            return false;
-        }
-
-
-        List<Block> longestBlocks = blockchain.longestNotarized();
-        if (longestBlocks.isEmpty()) {
-            return false;
-        }
-
-
-        boolean extendsLongest = longestBlocks.stream()
-                .anyMatch(top -> blockchain.isAncestor(parent, top));
-
-
-        return extendsLongest;
-    }
 
 
 

@@ -68,7 +68,7 @@ public class Blockchain {
         }
     }
 
-    public List<Block> longestNotarized() {
+    private List<Block> longestNotarized() {
         return blocks.values().stream()
             .filter(bw -> bw.notarized)
             .map(bw -> bw.block)
@@ -127,6 +127,42 @@ public class Blockchain {
         }
         return false;
     }
+
+
+    public boolean shouldVote(Block block) {
+
+        String parentHash = block.getParentHash();
+
+
+        Block parent = getBlock(parentHash);
+
+
+
+        if (parent == null) {
+            return false;
+        }
+
+
+
+        Block finalized = getFinalizedBlock();
+        if (finalized.hash().equals(block.hash())) {
+            return false;
+        }
+
+
+        List<Block> longestBlocks =longestNotarized();
+        if (longestBlocks.isEmpty()) {
+            return false;
+        }
+
+
+        boolean extendsLongest = longestBlocks.stream()
+                .anyMatch(top -> isAncestor(parent, top));
+
+
+        return extendsLongest;
+    }
+
 
 
 }

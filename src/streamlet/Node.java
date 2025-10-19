@@ -162,4 +162,18 @@ return
                 // FIX: case Echo -> {}
             }
     }
+
+
+    public void generateRandomTransactions(int n) {
+        for (int i = 0; i < n; i++) {
+            int sender = (int)(Math.random() * 1000);
+            int receiver = (int)(Math.random() * 1000);
+            int id = i;
+            String amount = String.valueOf(1 + (int)(Math.random() * 1000));
+            Transaction tx = new Transaction(sender, receiver, id, amount);
+            pendingTransactions.add(tx);
+        }
+    }
+
+
 }

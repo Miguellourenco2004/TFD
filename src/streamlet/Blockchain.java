@@ -1,11 +1,12 @@
 package streamlet;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
 import java.util.List;
-import java.util.Collections;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import entities.Block;
@@ -22,12 +23,22 @@ public class Blockchain {
         }
 
         synchronized void vote() {
-            if (++nVotes == consensusThreshold) notarize();
+            if (++nVotes == consensusThreshold) {
+                notarize();
+                tryFinalize(this);
+            }
         }
 
         void notarize() {
-            // TODO: How to finalize? Here? After we call this?
             notarized = true;
+            
+        }
+        boolean isNotarized() {
+            return notarized;
+        }
+
+        Optional<BlockWrapper> getParent() {
+            return Optional.ofNullable(blocks.get(block.getParentHash()));
         }
     }
 
@@ -67,20 +78,19 @@ public class Blockchain {
             .orElse(Collections.emptyList());
     }
 
-    // public void tryFinalize(Block b3) {
-    //     Block b2 = blocks.get(b3.getParentId());
-    //     if (b2 == null || !b2.isNotarized()) {
-    //         return;
-    //     }
+    public void tryFinalize(BlockWrapper b3) {
+        Optional<BlockWrapper> b2 = b3.getParent();
+        if (b2.isEmpty() || !b2.get().isNotarized()) {
+            return;
+        }
 
-    //     Block b1 = blocks.get(b2.getParentId());
-    //     if (b1 == null || !b1.isNotarized()) {
-    //         return;
-    //     }
-
-    //     b1.setFinalized(true);
-    //     finalizedhead = b1;
-    // }
+        Optional<BlockWrapper> b1 = b2.get().getParent();
+        if (b1.isEmpty() || !b1.get().isNotarized()) {
+            return;
+        }
+        
+        finalizedHead = b1.get().block;
+    }
 
     public Block getBlock(String id) {
         return blocks.get(id).block;

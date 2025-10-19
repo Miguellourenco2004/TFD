@@ -3,6 +3,7 @@ package entities;
 import java.util.ArrayList;
 import java.util.List;
 
+import streamlet.Blockchain;
 import util.HashUtils;
 
 public class Block {
@@ -44,6 +45,9 @@ public class Block {
     public int getLength() {
         return length;
     }
+
+
+
 
     @Override
     public String toString() {

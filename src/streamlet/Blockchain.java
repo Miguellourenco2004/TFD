@@ -13,6 +13,13 @@ import entities.Block;
 
 public class Blockchain {
 
+    public Blockchain(Block genesisBlock, int consensusThreshold) {
+        this.finalizedHead = genesisBlock;
+        this.consensusThreshold = consensusThreshold;
+        // TBD: Do we need to put the genesis? We never search for it either way
+        // this.blocks.put(genesis.getId(), genesis);
+    }
+
     private class BlockWrapper {
         final Block block;
         private int nVotes = 1;
@@ -46,12 +53,6 @@ public class Blockchain {
     private Block finalizedHead;
     private final int consensusThreshold;
 
-    public Blockchain(Block genesis, int consensusThreshold) {
-        this.finalizedHead = genesis;
-        this.consensusThreshold = consensusThreshold;
-        // TBD: Do we need to put the genesis? We never search for it either way
-        // this.blocks.put(genesis.getId(), genesis);
-    }
 
     public void addBlock(Block block) {
         BlockWrapper bw = new BlockWrapper(block);
@@ -67,7 +68,7 @@ public class Blockchain {
         }
     }
 
-    private List<Block> longestNotarized() {
+    public List<Block> longestNotarized() {
         return blocks.values().stream()
             .filter(bw -> bw.notarized)
             .map(bw -> bw.block)
@@ -116,4 +117,16 @@ public class Blockchain {
         printChain(blocks.get(block.getParentHash()).block);
         System.out.println(block.toString());
     }
+
+
+    public boolean isAncestor(Block ancestor, Block descendant) {
+        Block current = descendant;
+        while (current != null) {
+            if (current.hash().equals(ancestor.hash())) return true;
+            current = getBlock(current.getParentHash());
+        }
+        return false;
+    }
+
+
 }

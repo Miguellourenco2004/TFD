@@ -1,7 +1,6 @@
 package entities;
 
 import java.io.Serializable;
-
 import java.util.List;
 
 public class Message implements Serializable {
@@ -45,17 +44,11 @@ public class Message implements Serializable {
                 '}';
     }
 
-
-
-
-
-        public Block getBlock() {
-            if (content instanceof BlockContent bc) {
-                return bc.block();
-            }
-            return null;
+    public Block getBlock() {
+        if (content instanceof BlockContent bc) {
+            return bc.block();
         }
-
+        return null;
+    }
 
 }
-

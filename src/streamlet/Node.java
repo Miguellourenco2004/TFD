@@ -14,17 +14,13 @@ import entities.Transaction;
 import streamlet.interfaces.LeaderSelectorStrategy;
 import urb.UniformReliableBroadcast;
 
-
-
-
 public class Node {
 
     private final int id;
     private int messageCount = 0;
     private final int numNodes;
 
-
-//    private static final int EPOCH_LEN =Delta*ROUnd*2;
+    // private static final int EPOCH_LEN =Delta*ROUnd*2;
     private int epoch;
     private final LeaderSelectorStrategy strategy;
     private final List<Transaction> pendingTransactions = Collections.synchronizedList(new ArrayList<>());
@@ -35,8 +31,8 @@ public class Node {
 
     private final Queue<Block> proposeQueue = new ConcurrentLinkedQueue<>();
 
-
-    public Node(int id, int numNodes, LeaderSelectorStrategy strategy, UniformReliableBroadcast urb,int consensusThreshold) {
+    public Node(int id, int numNodes, LeaderSelectorStrategy strategy, UniformReliableBroadcast urb,
+            int consensusThreshold) {
         this.id = id;
         this.epoch = 1;
         this.numNodes = numNodes;
@@ -45,10 +41,9 @@ public class Node {
 
         Block genesisBlock = BlockFactory.createGenesisBlock();
 
-this.blockchain = new Blockchain(genesisBlock, consensusThreshold);
+        this.blockchain = new Blockchain(genesisBlock, consensusThreshold);
         urb.setListener(this::onDeliver);
     }
-
 
     /**
      * Checks the ID of the leader in the current round
@@ -59,12 +54,10 @@ this.blockchain = new Blockchain(genesisBlock, consensusThreshold);
 
         return strategy.showLeaderId(epoch, numNodes);
 
-
     }
 
-
     /**
-
+     * 
      * Starts a new round by proposing a block if it is leader or voting otherwise
      */
     public void startRound() {
@@ -77,21 +70,17 @@ this.blockchain = new Blockchain(genesisBlock, consensusThreshold);
         epoch++;
     }
 
-
-
-
     private void proposeBlock() {
         Block parent = blockchain.getFinalizedBlock();
-        String parentHash = parent.hash(); // hash do bloco finalizado   Parenthash or hash ?
+        String parentHash = parent.hash(); // hash do bloco finalizado Parenthash or hash ?
 
         Block block = BlockFactory.createProposeBlock(parentHash, collectTransactions(), epoch, parent.getLength() + 1);
-       // blockchain.addBlock(block);
+        // blockchain.addBlock(block);
 
         Message message = Message.propose(block, id, messageCount++);
         urb.urbBroadcast(message);
 
     }
-
 
     private List<Transaction> collectTransactions() {
         List<Transaction> transactions;
@@ -104,8 +93,9 @@ this.blockchain = new Blockchain(genesisBlock, consensusThreshold);
 
     private void voteBlock() {
         Block newBlock = getPropose();
-        if (newBlock == null) return;
-        
+        if (newBlock == null)
+            return;
+
         if (blockchain.shouldVote(newBlock)) {
             Message msg = Message.vote(newBlock, id, messageCount++);
             urb.urbBroadcast(msg);
@@ -114,66 +104,55 @@ this.blockchain = new Blockchain(genesisBlock, consensusThreshold);
         }
     }
 
-
-
-
-
- /*
-    private Block getPropose() {
-        if (! lastPropose.check()) {
-            conditionalVariable.awaitNanos(1e9*EPOCH_LEN);
-            if (!lastPropose.check()) return null;
-        }
-
-
-return
-   }
-
-
-
-  */
-
+    /*
+     * private Block getPropose() {
+     * if (! lastPropose.check()) {
+     * conditionalVariable.awaitNanos(1e9*EPOCH_LEN);
+     * if (!lastPropose.check()) return null;
+     * }
+     * 
+     * 
+     * return
+     * }
+     * 
+     * 
+     * 
+     */
 
     private Block getPropose() {
         return proposeQueue.poll(); // acho qeu fica mais simples
     }
 
-
-
-
-
     private void onDeliver(Message msg) {
         switch (msg.type) {
-                case Propose -> {
-                    // TODO: Send to propose queue
-                    Block b = msg.getBlock();
-                    if (b != null) {
-                        blockchain.addBlock(b); // i dont now if is that
-                        proposeQueue.add(b);
-                    }
+            case Propose -> {
+                // TODO: Send to propose queue
+                Block b = msg.getBlock();
+                if (b != null) {
+                    blockchain.addBlock(b); // i dont now if is that
+                    proposeQueue.add(b);
+                }
 
-                }
-                case Vote -> {
-                    Block b = msg.getBlock();
-                    if (b != null) {
-                        blockchain.vote(b);
-                    }
-                }
-                // FIX: case Echo -> {}
             }
+            case Vote -> {
+                Block b = msg.getBlock();
+                if (b != null) {
+                    blockchain.vote(b);
+                }
+            }
+            // FIX: case Echo -> {}
+        }
     }
-
 
     public void generateRandomTransactions(int n) {
         for (int i = 0; i < n; i++) {
-            int sender = (int)(Math.random() * 1000);
-            int receiver = (int)(Math.random() * 1000);
+            int sender = (int) (Math.random() * 1000);
+            int receiver = (int) (Math.random() * 1000);
             int id = i;
-            String amount = String.valueOf(1 + (int)(Math.random() * 1000));
+            String amount = String.valueOf(1 + (int) (Math.random() * 1000));
             Transaction tx = new Transaction(sender, receiver, id, amount);
             pendingTransactions.add(tx);
         }
     }
-
 
 }

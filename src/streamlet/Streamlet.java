@@ -1,29 +1,61 @@
 package streamlet;
 
+import java.io.IOException;
+
+import comm.GroupCommunication;
+import streamlet.interfaces.LeaderSelectorStrategy;
+import urb.UniformReliableBroadcast;
+
 public class Streamlet {
+
     private static int n;
     private static int delta;
     private static int id;
 
     public static void main(String[] args) {
-        try {
-            n = Integer.parseInt(args[0]);
-            delta = Integer.parseInt(args[1]);
-            id = Integer.parseInt(args[2]);
-        } catch (ArrayIndexOutOfBoundsException e) {
-            System.err.println("Usage.");
+        if (args.length < 3) {
+            System.err.println("Usage: java Streamlet <numNodes> <consensusThreshold> <nodeId>");
             System.exit(1);
         }
 
-        // TODO: Create node according to the new constructor
-        // Node node = new Node(id, n, new RoundRobinLeaderSelector());
+        n = Integer.parseInt(args[0]);
+        delta = Integer.parseInt(args[1]);
+        id = Integer.parseInt(args[2]);
 
-        while (true) {
-            long startTime = System.nanoTime();
-            node.startRound();
-            thread.sleep(2e3-(System.nanoTime()-startTime)*1e3);
-        } 
+        System.out.printf("Starting node %d of %d with threshold %d%n", id, n, delta);
+
+        LeaderSelectorStrategy strategy = new EpochHashLeaderSelector();
+        GroupCommunication gp = null;
+        try {
+            gp = new GroupCommunication(String.valueOf(id), "src/comm/config.txt");
+        } catch (IOException e) {
+            System.err.println("GroupCommunication config file not found");
+        }
+
+        UniformReliableBroadcast urb = new UniformReliableBroadcast(String.valueOf(id), gp);
+        Node node = new Node(id, n, strategy, urb, delta);
+
+        Thread nodeThread = new Thread(() -> {
+            while (true) {
+                try {
+                    node.startRound();
+                    Thread.sleep(2000);
+                } catch (InterruptedException e) {
+                    System.out.println("Node " + id + " interrupted, shutting down.");
+                    Thread.currentThread().interrupt();
+                    break;
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }, "Node-" + id);
+
+        nodeThread.start();
+
+        try {
+            nodeThread.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
-
-    
 }

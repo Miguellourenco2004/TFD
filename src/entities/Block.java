@@ -1,12 +1,13 @@
 package entities;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
 import streamlet.Blockchain;
 import util.HashUtils;
 
-public class Block {
+public class Block implements Serializable {
     private final String parentHash;
     private final List<Transaction> transactions;
     private final int epoch;
@@ -45,9 +46,6 @@ public class Block {
     public int getLength() {
         return length;
     }
-
-
-
 
     @Override
     public String toString() {

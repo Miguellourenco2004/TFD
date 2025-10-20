@@ -35,6 +35,8 @@ public class Streamlet {
         UniformReliableBroadcast urb = new UniformReliableBroadcast(String.valueOf(id), gp);
         Node node = new Node(id, n, strategy, urb, delta);
 
+        countdownStartup(5);
+
         Thread nodeThread = new Thread(() -> {
             while (true) {
                 try {
@@ -57,5 +59,20 @@ public class Streamlet {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
+    }
+
+    private static void countdownStartup(int countdownSeconds) {
+        System.out.println("System starting in:");
+        for (int i = countdownSeconds; i > 0; i--) {
+            System.out.println(i);
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.out.println("Startup interrupted");
+                return;
+            }
+        }
+        System.out.println("System started");
     }
 }

@@ -21,6 +21,7 @@ public class Node {
     private final int numNodes;
 
     // private static final int EPOCH_LEN =Delta*ROUnd*2;
+    private final int delta;
     private int epoch;
     private final LeaderSelectorStrategy strategy;
     private final List<Transaction> pendingTransactions = Collections.synchronizedList(new ArrayList<>());
@@ -31,12 +32,13 @@ public class Node {
 
     private final Queue<Block> proposeQueue = new ConcurrentLinkedQueue<>();
 
-    public Node(int id, int numNodes, LeaderSelectorStrategy strategy, UniformReliableBroadcast urb) {
+    public Node(int id, int numNodes, LeaderSelectorStrategy strategy, UniformReliableBroadcast urb, int delta) {
         this.id = id;
         this.epoch = 1;
         this.numNodes = numNodes;
         this.strategy = strategy;
         this.urb = urb;
+        this.delta = delta;
 
         Block genesisBlock = BlockFactory.createGenesisBlock();
 

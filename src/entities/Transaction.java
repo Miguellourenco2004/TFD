@@ -25,4 +25,12 @@ public record Transaction(int sender, int receiver, int id, String amount) imple
             return new byte[0];
         }
     }
+
+    @Override
+    public String toString() {
+        return String.format(
+                "Transaction[sender=%d,receiver=%d,id=%d,amount=%s]",
+                sender, receiver, id, amount);
+    }
+
 }

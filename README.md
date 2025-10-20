@@ -15,7 +15,7 @@
 The first phase involves implementing the basic protocol without considering failures
 
 * Phase 2:
-The second phase consists of the fault-tolerant implementation of the protocol and its
+The second phase consists of the fault-tolerant implementation of the protocol and its  
 demonstrator, with nodes being delayed, losing epochs, and having crash-recovery capabilities.
 
 ## Compilar
@@ -25,6 +25,9 @@ javac -d bin $(find src -name "*.java")
 java -cp bin tests.Node0
 java -cp bin tests.Node1
 java -cp bin tests.Node2
+
+## Correr 5 terminais
+./run.sh
 
 ## Organização temporaria
 comm -> GroupCommuncation (so tem sockets e best-effort-broadcast), nao sabe nada mais do que isto

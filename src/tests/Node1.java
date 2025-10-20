@@ -8,26 +8,25 @@ import entities.Transaction;
 
 public class Node1 {
 
-    public static void main(String[] args) throws Exception {
-        int numNodes = 3;
-        int numRounds = 1;
+    // public static void main(String[] args) throws Exception {
+    // int numNodes = 3;
+    // int numRounds = 1;
 
-        GroupCommunication gc = new GroupCommunication("1", "src/comm/config.txt");
-        UniformReliableBroadcast urb = new UniformReliableBroadcast("1", gc);
+    // GroupCommunication gc = new GroupCommunication("1", "src/comm/config.txt");
+    // UniformReliableBroadcast urb = new UniformReliableBroadcast("1", gc);
 
-        LeaderSelectorStrategy strategy = (round, n) -> 0;
+    // LeaderSelectorStrategy strategy = (round, n) -> 0;
 
-        Node node = new Node(1, numNodes, strategy, urb);
+    // Node node = new Node(1, numNodes, strategy, urb);
 
+    // System.out.println("[Node 1] Running...");
 
-        System.out.println("[Node 1] Running...");
+    // Thread.sleep(3000);
+    // for (int r = 0; r < numRounds; r++) {
+    // node.startRound();
+    // Thread.sleep(500);
+    // }
 
-        Thread.sleep(3000);
-        for (int r = 0; r < numRounds; r++) {
-            node.startRound();
-            Thread.sleep(500);
-        }
-
-        System.out.println("[Node 1] Head: " + node);
-    }
+    // System.out.println("[Node 1] Head: " + node);
+    // }
 }

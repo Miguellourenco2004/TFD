@@ -94,7 +94,8 @@ public class Blockchain {
     }
 
     public Block getBlock(String id) {
-        return blocks.get(id).block;
+        BlockWrapper bw = blocks.get(id);
+        return bw == null ? null : bw.block;
     }
 
     public Block getFinalizedBlock() {

@@ -14,7 +14,7 @@ public class Streamlet {
 
     public static void main(String[] args) {
         if (args.length < 3) {
-            System.err.println("Usage: java Streamlet <numNodes> <consensusThreshold> <nodeId>");
+            System.err.println("Usage: java Streamlet <numNodes> <delta> <nodeId>");
             System.exit(1);
         }
 
@@ -22,7 +22,7 @@ public class Streamlet {
         delta = Integer.parseInt(args[1]);
         id = Integer.parseInt(args[2]);
 
-        System.out.printf("Starting node %d of %d with threshold %d%n", id, n, delta);
+        System.out.printf("Starting node %d of %d with delta %d%n", id, n, delta);
 
         LeaderSelectorStrategy strategy = new EpochHashLeaderSelector();
         GroupCommunication gp = null;
@@ -39,7 +39,7 @@ public class Streamlet {
             while (true) {
                 try {
                     node.startRound();
-                    Thread.sleep(2000);
+                    Thread.sleep(2*delta*1000);
                 } catch (InterruptedException e) {
                     System.out.println("Node " + id + " interrupted, shutting down.");
                     Thread.currentThread().interrupt();

@@ -31,8 +31,7 @@ public class Node {
 
     private final Queue<Block> proposeQueue = new ConcurrentLinkedQueue<>();
 
-    public Node(int id, int numNodes, LeaderSelectorStrategy strategy, UniformReliableBroadcast urb,
-            int consensusThreshold) {
+    public Node(int id, int numNodes, LeaderSelectorStrategy strategy, UniformReliableBroadcast urb) {
         this.id = id;
         this.epoch = 1;
         this.numNodes = numNodes;
@@ -41,7 +40,7 @@ public class Node {
 
         Block genesisBlock = BlockFactory.createGenesisBlock();
 
-        this.blockchain = new Blockchain(genesisBlock, consensusThreshold);
+        this.blockchain = new Blockchain(genesisBlock, (numNodes/2) + 1);
         urb.setListener(this::onDeliver);
     }
 

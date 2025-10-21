@@ -5,7 +5,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import entities.Block;
 import entities.BlockFactory;
@@ -42,7 +41,7 @@ public class Node {
 
         Block genesisBlock = BlockFactory.createGenesisBlock();
 
-        this.blockchain = new Blockchain(genesisBlock, (numNodes/2) + 1);
+        this.blockchain = new Blockchain(genesisBlock, (numNodes / 2) + 1);
         urb.setListener(this::onDeliver);
     }
 
@@ -62,6 +61,7 @@ public class Node {
      * Starts a new round by proposing a block if it is leader or voting otherwise
      */
     public void startRound() {
+        System.out.println("Blockchain: " + blockchain.toString() + "\n\n");
         int leaderID = checkLeader();
         if (id == leaderID) {
             proposeBlock();
@@ -72,15 +72,15 @@ public class Node {
     }
 
     private void proposeBlock() {
-        Block parent = blockchain.getFinalizedBlock();
+        List<Block> possibleParents = blockchain.longestNotarized();
+        Block parent = possibleParents.get(0);
         String parentHash = parent.hash(); // hash do bloco finalizado Parenthash or hash ?
 
         Block block = BlockFactory.createProposeBlock(parentHash, collectTransactions(), epoch, parent.getLength() + 1);
-        // blockchain.addBlock(block);
 
         Message message = Message.propose(block, id, messageCount++);
         urb.urbBroadcast(message);
-
+        blockchain.addBlock(block);
     }
 
     private List<Transaction> collectTransactions() {
@@ -97,11 +97,24 @@ public class Node {
         if (newBlock == null)
             return;
 
+        //
         if (blockchain.shouldVote(newBlock)) {
             Message msg = Message.vote(newBlock, id, messageCount++);
             urb.urbBroadcast(msg);
             blockchain.vote(newBlock);
+        }
+    }
 
+    private void voteBlock(Block block) {
+        if (block == null)
+            return;
+
+        if (blockchain.shouldVote(block)) {
+            // TODO: testing
+            System.out.println("Voting on block: " + block.hash());
+            Message msg = Message.vote(block, id, messageCount++);
+            urb.urbBroadcast(msg);
+            blockchain.vote(block);
         }
     }
 
@@ -125,13 +138,16 @@ public class Node {
     }
 
     private void onDeliver(Message msg) {
+        // TODO: Debug
+        System.out.printf("Node %d received %s\n", this.id, msg.toString());
         switch (msg.type) {
             case Propose -> {
                 // TODO: Send to propose queue
                 Block b = msg.getBlock();
                 if (b != null) {
                     blockchain.addBlock(b); // i dont now if is that
-                    proposeQueue.add(b);
+                    // proposeQueue.add(b);
+                    voteBlock(b);
                 }
 
             }
@@ -140,6 +156,9 @@ public class Node {
                 if (b != null) {
                     blockchain.vote(b);
                 }
+            }
+            case Echo -> {
+                System.out.println("MessageType.Echo not implemented");
             }
             // FIX: case Echo -> {}
         }

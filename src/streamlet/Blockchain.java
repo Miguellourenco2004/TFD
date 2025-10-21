@@ -3,6 +3,7 @@ package streamlet;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -17,7 +18,13 @@ public class Blockchain {
         this.finalizedHead = genesisBlock;
         this.consensusThreshold = consensusThreshold;
         // TBD: Do we need to put the genesis? We never search for it either way
-        // this.blocks.put(genesis.getId(), genesis);
+        addGenesis(genesisBlock);
+    }
+
+    private void addGenesis(Block genesisBlock) {
+        BlockWrapper bw = new BlockWrapper(genesisBlock);
+        bw.notarize();
+        this.blocks.put(genesisBlock.hash(), bw);
     }
 
     private class BlockWrapper {
@@ -30,7 +37,7 @@ public class Blockchain {
         }
 
         synchronized void vote() {
-            if (++nVotes == consensusThreshold) {
+            if (++nVotes >= consensusThreshold) {
                 notarize();
                 tryFinalize(this);
             }
@@ -38,21 +45,25 @@ public class Blockchain {
 
         void notarize() {
             notarized = true;
-            
         }
+
         boolean isNotarized() {
             return notarized;
         }
 
-        Optional<BlockWrapper> getParent() {
-            return Optional.ofNullable(blocks.get(block.getParentHash()));
+        BlockWrapper getParent() {
+            return blocks.get(block.getParentHash());
+        }
+
+        @Override
+        public String toString() {
+            return "Block " + block.hash() + "| votes = " + nVotes;
         }
     }
 
     private final Map<String, BlockWrapper> blocks = new HashMap<>();
     private Block finalizedHead;
     private final int consensusThreshold;
-
 
     public void addBlock(Block block) {
         BlockWrapper bw = new BlockWrapper(block);
@@ -61,36 +72,37 @@ public class Blockchain {
 
     public synchronized void vote(Block block) {
         // TBD: Do we assume that if a block is notarized,
-        //      the whole chain is?
+        // the whole chain is?
         String hash = block.hash();
-        if (longestNotarized().contains(hash)) {
+        BlockWrapper parentBw = blocks.get(block.getParentHash());
+        if (parentBw != null && longestNotarized().contains(parentBw.block)) {
             blocks.get(hash).vote();
         }
     }
 
-    private List<Block> longestNotarized() {
+    public List<Block> longestNotarized() {
         return blocks.values().stream()
-            .filter(bw -> bw.notarized)
-            .map(bw -> bw.block)
-            .collect(Collectors.groupingBy(Block::getLength))  
-            .entrySet().stream()
-            .max(Map.Entry.comparingByKey())
-            .map(Map.Entry::getValue)
-            .orElse(Collections.emptyList());
+                .filter(bw -> bw.notarized)
+                .map(bw -> bw.block)
+                .collect(Collectors.groupingBy(Block::getLength))
+                .entrySet().stream()
+                .max(Map.Entry.comparingByKey())
+                .map(Map.Entry::getValue)
+                .orElse(Collections.emptyList());
     }
 
     public void tryFinalize(BlockWrapper b3) {
-        Optional<BlockWrapper> b2 = b3.getParent();
-        if (b2.isEmpty() || !b2.get().isNotarized()) {
+        BlockWrapper b2 = b3.getParent();
+        if (b2 == null || !b2.isNotarized()) {
             return;
         }
 
-        Optional<BlockWrapper> b1 = b2.get().getParent();
-        if (b1.isEmpty() || !b1.get().isNotarized()) {
+        BlockWrapper b1 = b2.getParent();
+        if (b1 == null || !b1.isNotarized()) {
             return;
         }
-        
-        finalizedHead = b1.get().block;
+
+        finalizedHead = b1.block;
     }
 
     public Block getBlock(String id) {
@@ -112,58 +124,53 @@ public class Blockchain {
             System.out.println("Genesis");
             return;
         }
-        
+
         // TBD: We can switch these two lines depending on
         // what we want to be printed last.
         printChain(blocks.get(block.getParentHash()).block);
         System.out.println(block.toString());
     }
 
-
     public boolean isAncestor(Block ancestor, Block descendant) {
         Block current = descendant;
         while (current != null) {
-            if (current.hash().equals(ancestor.hash())) return true;
+            if (current.hash().equals(ancestor.hash()))
+                return true;
             current = getBlock(current.getParentHash());
         }
         return false;
     }
 
-
     public boolean shouldVote(Block block) {
 
         String parentHash = block.getParentHash();
-
-
         Block parent = getBlock(parentHash);
-
-
 
         if (parent == null) {
             return false;
         }
 
-
-
-        Block finalized = getFinalizedBlock();
-        if (finalized.hash().equals(block.hash())) {
-            return false;
-        }
-
-
-        List<Block> longestBlocks =longestNotarized();
+        List<Block> longestBlocks = longestNotarized();
         if (longestBlocks.isEmpty()) {
             return false;
         }
 
-
         boolean extendsLongest = longestBlocks.stream()
                 .anyMatch(top -> isAncestor(parent, top));
-
 
         return extendsLongest;
     }
 
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        Iterator<BlockWrapper> it = blocks.values().iterator();
+        while (it.hasNext()) {
+            BlockWrapper bw = it.next();
+            sb.append(bw.toString()).append("\n");
+        }
 
+        return sb.toString();
+    }
 
 }

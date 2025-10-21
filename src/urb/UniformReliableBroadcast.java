@@ -52,7 +52,7 @@ public class UniformReliableBroadcast {
                 listener.onDeliver(msg);
             }
 
-            System.out.println("[URB delivered] -> " + msg.toString());
+            // System.out.println("[URB delivered] -> " + msg.toString());
         }
     }
 

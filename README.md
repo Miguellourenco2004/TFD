@@ -7,6 +7,8 @@
 * timeouts?
 * Como éq funciona a sincronização temporal dos epochs, sem haver um processo central.
 * whats the deal with Get block
+* e suposto votar em proposes anyigos ou n?
+* receber vote de propose que nao recebi
 
 ## Pa nos
   * 

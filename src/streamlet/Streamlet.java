@@ -35,13 +35,13 @@ public class Streamlet {
         UniformReliableBroadcast urb = new UniformReliableBroadcast(String.valueOf(id), gp);
         Node node = new Node(id, n, strategy, urb, delta);
 
-        countdownStartup(5);
+        // countdownStartup(5);
 
         Thread nodeThread = new Thread(() -> {
             while (true) {
                 try {
                     node.startRound();
-                    Thread.sleep(2*delta*1000);
+                    Thread.sleep(2 * delta * 1000);
                 } catch (InterruptedException e) {
                     System.out.println("Node " + id + " interrupted, shutting down.");
                     Thread.currentThread().interrupt();

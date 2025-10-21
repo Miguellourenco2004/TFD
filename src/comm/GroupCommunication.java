@@ -113,7 +113,7 @@ public class GroupCommunication {
             try (ObjectInputStream in = new ObjectInputStream(socket.getInputStream())) {
                 Object obj = in.readObject();
                 if (obj instanceof Message message) {
-                    System.out.println("[GroupCommunication received] -> " + message.toString());
+                    // System.out.println("[GroupCommunication received] -> " + message.toString());
                     if (listener != null) {
                         listener.onMessageReceived(message);
                     }

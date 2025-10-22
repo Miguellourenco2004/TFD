@@ -1,6 +1,7 @@
 package streamlet;
 
 import java.io.IOException;
+import java.util.Date;
 
 import comm.GroupCommunication;
 import streamlet.interfaces.LeaderSelectorStrategy;
@@ -26,20 +27,38 @@ public class Streamlet {
 
         LeaderSelectorStrategy strategy = new EpochHashLeaderSelector();
         GroupCommunication gp = null;
+
         try {
             gp = new GroupCommunication(String.valueOf(id), "src/comm/config.txt");
         } catch (IOException e) {
-            System.err.println("GroupCommunication config file not found");
+            System.err.println("GroupCommunication config file not found: src/comm/config.txt");
+            System.exit(1);
         }
 
         UniformReliableBroadcast urb = new UniformReliableBroadcast(String.valueOf(id), gp);
         Node node = new Node(id, n, strategy, urb, delta);
 
-        // countdownStartup(5);
+
+        long startTime = System.currentTimeMillis() + 10000; // start in 10 seconds
+        System.out.println("Node " + id + " waiting to start at: " + new Date(startTime));
+
+        while (System.currentTimeMillis() < startTime) {
+            try {
+                Thread.sleep(200); // avoid busy-wait
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.out.println("Node " + id + " interrupted before start");
+                return;
+            }
+        }
+
+        System.out.println("Node " + id + " starting now at: " + new Date());
+
 
         Thread nodeThread = new Thread(() -> {
             while (true) {
                 try {
+                    node.generateRandomTransactions(10);
                     node.startRound();
                     Thread.sleep(2 * delta * 1000);
                 } catch (InterruptedException e) {

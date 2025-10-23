@@ -98,7 +98,6 @@ public class GroupCommunication {
 
     /**
      * Runnable that handles receiving messages from a single peer socket.
-     * Reads lines continuously and prints them to the console.
      */
     private class ReceiverHandler implements Runnable {
 
@@ -171,8 +170,12 @@ public class GroupCommunication {
     // }
     // }
 
+    /**
+     * Sets
+     * 
+     * @param listener
+     */
     public void setListener(MessageListener listener) {
         this.listener = listener;
-        System.out.println("Listener Set" + listener);
     }
 }

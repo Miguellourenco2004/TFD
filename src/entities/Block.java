@@ -1,10 +1,8 @@
 package entities;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.List;
 
-import streamlet.Blockchain;
 import util.HashUtils;
 
 public class Block implements Serializable {

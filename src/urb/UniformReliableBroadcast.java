@@ -11,11 +11,11 @@ import entities.Message;
 
 public class UniformReliableBroadcast {
 
-    private final String id;
-    private final GroupCommunication gp;
-
     public record MessagePair(String authorId, String messageId) {
     }
+
+    private final String id;
+    private final GroupCommunication gp;
 
     private final Set<MessagePair> seen = ConcurrentHashMap.newKeySet();
 

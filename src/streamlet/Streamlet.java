@@ -14,14 +14,15 @@ public class Streamlet {
     private static int id;
 
     public static void main(String[] args) {
-        if (args.length < 3) {
-            System.err.println("Usage: java Streamlet <numNodes> <delta> <nodeId>");
+        if (args.length < 4) {
+            System.err.println("Usage: java Streamlet <numNodes> <delta> <nodeId> <startTime>");
             System.exit(1);
         }
 
         n = Integer.parseInt(args[0]);
         delta = Integer.parseInt(args[1]);
         id = Integer.parseInt(args[2]);
+        long startTime = Long.parseLong(args[3]);
 
         System.out.printf("Starting node %d of %d with delta %d%n", id, n, delta);
 
@@ -38,8 +39,7 @@ public class Streamlet {
         UniformReliableBroadcast urb = new UniformReliableBroadcast(String.valueOf(id), gp);
         Node node = new Node(id, n, strategy, urb, delta);
 
-
-        long startTime = System.currentTimeMillis() + 10000; // start in 10 seconds
+        // long startTime = System.currentTimeMillis() + 10000; // start in 10 seconds
         System.out.println("Node " + id + " waiting to start at: " + new Date(startTime));
 
         while (System.currentTimeMillis() < startTime) {
@@ -53,7 +53,6 @@ public class Streamlet {
         }
 
         System.out.println("Node " + id + " starting now at: " + new Date());
-
 
         Thread nodeThread = new Thread(() -> {
             while (true) {

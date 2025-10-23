@@ -3,13 +3,17 @@
 
 NUM_NODES=5
 CONSENSUS_THRESHOLD=2
+START_DELAY=10
+
 CLASS_PATH="bin"
 MAIN_CLASS="streamlet.Streamlet"
+
+START_TIME=$(( ($(date +%s%3N) + (START_DELAY*1000))))
 
 echo "Launching $NUM_NODES Streamlet nodes..."
 
 for ((i=0; i<$NUM_NODES; i++)); do
-    CMD="java -cp $CLASS_PATH $MAIN_CLASS $NUM_NODES $CONSENSUS_THRESHOLD $i"
+    CMD="java -cp $CLASS_PATH $MAIN_CLASS $NUM_NODES $CONSENSUS_THRESHOLD $i $START_TIME"
 
     if [[ "$OSTYPE" == "linux-gnu"* ]]; then
         if command -v gnome-terminal &> /dev/null; then
@@ -17,9 +21,6 @@ for ((i=0; i<$NUM_NODES; i++)); do
         else
             x-terminal-emulator -e bash -c "$CMD; exec bash"
         fi
-    elif [[ "$OSTYPE" == "darwin"* ]]; then
-        osascript -e "tell application \"Terminal\" to do script \"$CMD\""
-    else
         echo "Unsupported OS for automatic terminal launching. Run manually: $CMD"
     fi
 done

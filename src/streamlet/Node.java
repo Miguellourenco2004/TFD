@@ -57,7 +57,6 @@ public class Node {
     }
 
     /**
-     * 
      * Starts a new round by proposing a block if it is leader or voting otherwise
      */
     public void startRound() {
@@ -71,6 +70,9 @@ public class Node {
         epoch++;
     }
 
+    /**
+     * Proposes a Block to be added in the blockchain
+     */
     private void proposeBlock() {
         List<Block> possibleParents = blockchain.longestNotarized();
         Block parent = possibleParents.get(0);
@@ -83,6 +85,11 @@ public class Node {
         blockchain.addBlock(block);
     }
 
+    /**
+     * Gets all the transactions that are to be sent
+     * 
+     * @return a list of transactions
+     */
     private List<Transaction> collectTransactions() {
         List<Transaction> transactions;
         synchronized (pendingTransactions) {
@@ -92,12 +99,15 @@ public class Node {
         return transactions;
     }
 
+    // NOT BEING USED CURRENTLY
+    /**
+     * Votes on a block from the propose queue
+     */
     private void voteBlock() {
         Block newBlock = getPropose();
         if (newBlock == null)
             return;
 
-        //
         if (blockchain.shouldVote(newBlock)) {
             Message msg = Message.vote(newBlock, id, messageCount++);
             urb.urbBroadcast(msg);
@@ -105,6 +115,11 @@ public class Node {
         }
     }
 
+    /**
+     * Votes on a given block if it is supposed to vote
+     * 
+     * @param block the block to be voted on
+     */
     private void voteBlock(Block block) {
         if (block == null)
             return;
@@ -118,25 +133,25 @@ public class Node {
         }
     }
 
-    /*
-     * private Block getPropose() {
-     * if (! lastPropose.check()) {
-     * conditionalVariable.awaitNanos(1e9*EPOCH_LEN);
-     * if (!lastPropose.check()) return null;
-     * }
+    /**
+     * Gets a propose block from the queue
      * 
-     * 
-     * return
-     * }
-     * 
-     * 
-     * 
+     * @return the propose block
      */
-
     private Block getPropose() {
         return proposeQueue.poll(); // acho qeu fica mais simples
     }
 
+    /**
+     * Processes a received message.
+     * 
+     * Performs actions based on the message type:
+     * Propose: adds the block to the blockchain and votes for it
+     * Vote: registers a vote for the block
+     * Echo: not implemented
+     * 
+     * @param msg the message that will be processed
+     */
     private void onDeliver(Message msg) {
         // TODO: Debug
         System.out.printf("Node %d received %s\n", this.id, msg.toString());
@@ -145,8 +160,7 @@ public class Node {
                 // TODO: Send to propose queue
                 Block b = msg.getBlock();
                 if (b != null) {
-                    blockchain.addBlock(b); // i dont now if is that
-                    // proposeQueue.add(b);
+                    blockchain.addBlock(b);
                     voteBlock(b);
                 }
 
@@ -158,12 +172,16 @@ public class Node {
                 }
             }
             case Echo -> {
-                System.out.println("MessageType.Echo not implemented");
+                System.out.println("MessageType.Echo not implemented!!");
             }
-            // FIX: case Echo -> {}
         }
     }
 
+    /**
+     * Generates a given amount of random Transactions
+     * 
+     * @param n the number of transactios to be created
+     */
     public void generateRandomTransactions(int n) {
         for (int i = 0; i < n; i++) {
             int sender = (int) (Math.random() * 1000);

@@ -18,6 +18,11 @@ public class Block implements Serializable {
         this.length = length;
     }
 
+    /**
+     * Hashes the block with SHA-1 and returns it
+     * 
+     * @return the SHA-1 hash of the block
+     */
     public String hash() {
         StringBuilder sb = new StringBuilder();
         sb.append(parentHash == null ? "null" : parentHash);
@@ -29,18 +34,38 @@ public class Block implements Serializable {
         return HashUtils.sha1(sb.toString());
     }
 
+    /**
+     * The hash of the parent block
+     * 
+     * @return the hash of the parent block
+     */
     public String getParentHash() {
         return parentHash;
     }
 
+    /**
+     * The transactions in the block
+     * 
+     * @return the transactions in the block
+     */
     public List<Transaction> getTransactions() {
         return transactions;
     }
 
+    /**
+     * The epoch of the block
+     * 
+     * @return the epoch of the block
+     */
     public int getEpoch() {
         return epoch;
     }
 
+    /**
+     * The length of the block
+     * 
+     * @return the length of the block
+     */
     public int getLength() {
         return length;
     }

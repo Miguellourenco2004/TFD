@@ -7,6 +7,9 @@ import comm.GroupCommunication;
 import streamlet.interfaces.LeaderSelectorStrategy;
 import urb.UniformReliableBroadcast;
 
+/**
+ * Main function of the Streamlet protocol
+ */
 public class Streamlet {
 
     private static int n;
@@ -39,12 +42,12 @@ public class Streamlet {
         UniformReliableBroadcast urb = new UniformReliableBroadcast(String.valueOf(id), gp);
         Node node = new Node(id, n, strategy, urb, delta);
 
-        // long startTime = System.currentTimeMillis() + 10000; // start in 10 seconds
         System.out.println("Node " + id + " waiting to start at: " + new Date(startTime));
 
+        // Waits a until a given time to start
         while (System.currentTimeMillis() < startTime) {
             try {
-                Thread.sleep(200); // avoid busy-wait
+                Thread.sleep(200);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 System.out.println("Node " + id + " interrupted before start");
@@ -54,6 +57,7 @@ public class Streamlet {
 
         System.out.println("Node " + id + " starting now at: " + new Date());
 
+        // Creates a Thread for the node
         Thread nodeThread = new Thread(() -> {
             while (true) {
                 try {
@@ -79,6 +83,11 @@ public class Streamlet {
         }
     }
 
+    /**
+     * Prints a countdown of a given amount of seconds in the console
+     * 
+     * @param countdownSeconds amount of seconds to be printed
+     */
     private static void countdownStartup(int countdownSeconds) {
         System.out.println("System starting in:");
         for (int i = countdownSeconds; i > 0; i--) {

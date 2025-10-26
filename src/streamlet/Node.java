@@ -62,6 +62,8 @@ public class Node {
     public void startRound() {
         System.out.println("Blockchain: " + blockchain.toString() + "\n\n");
         int leaderID = checkLeader();
+        // TBD: We need to know whether each node is supposed to vote on blocks
+        // from previous epochs
         if (id == leaderID) {
             proposeBlock();
         } else {
@@ -157,7 +159,6 @@ public class Node {
         System.out.printf("Node %d received %s\n", this.id, msg.toString());
         switch (msg.type) {
             case Propose -> {
-                // TODO: Send to propose queue
                 Block b = msg.getBlock();
                 if (b != null) {
                     blockchain.addBlock(b);

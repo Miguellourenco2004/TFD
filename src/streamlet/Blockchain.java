@@ -14,7 +14,6 @@ public class Blockchain {
     public Blockchain(Block genesisBlock, int consensusThreshold) {
         this.finalizedHead = genesisBlock;
         this.consensusThreshold = consensusThreshold;
-        // TBD: Do we need to put the genesis? We never search for it either way
         addGenesis(genesisBlock);
     }
 
@@ -32,6 +31,8 @@ public class Blockchain {
         public BlockWrapper(Block block) {
             this.block = block;
         }
+
+        // FIX: Add proper concurrency
 
         synchronized void vote() {
             if (++nVotes >= consensusThreshold) {

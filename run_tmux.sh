@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Launch 5 Streamlet nodes in tmux panes
+
+NUM_NODES=5
+CONSENSUS_THRESHOLD=2
+START_DELAY=10
+
+CLASS_PATH="bin"
+MAIN_CLASS="streamlet.Streamlet"
+
+START_TIME=$(( ($(date +%s%3N) + (START_DELAY*1000)) ))
+
+SESSION_NAME="streamlet"
+
+echo "Launching $NUM_NODES Streamlet nodes in tmux session '$SESSION_NAME'..."
+echo "Start time: $(date -d @$((START_TIME / 1000)))"
+
+if tmux has-session -t "$SESSION_NAME" 2>/dev/null; then
+    tmux kill-session -t "$SESSION_NAME"
+fi
+
+CMD="java -cp $CLASS_PATH $MAIN_CLASS $NUM_NODES $CONSENSUS_THRESHOLD 0 $START_TIME"
+tmux new-session -d -s "$SESSION_NAME" -n "node0" "bash -c '$CMD; exec bash'"
+
+for ((i=1; i<$NUM_NODES; i++)); do
+    CMD="java -cp $CLASS_PATH $MAIN_CLASS $NUM_NODES $CONSENSUS_THRESHOLD $i $START_TIME"
+    tmux split-window -t "${SESSION_NAME}:0" "bash -c '$CMD; exec bash'"
+    tmux select-layout -t "${SESSION_NAME}:0" tiled > /dev/null
+done
+
+tmux attach-session -t "$SESSION_NAME"

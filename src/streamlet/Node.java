@@ -6,10 +6,7 @@ import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-import entities.Block;
-import entities.BlockFactory;
-import entities.Message;
-import entities.Transaction;
+import entities.*;
 import streamlet.interfaces.LeaderSelectorStrategy;
 import urb.UniformReliableBroadcast;
 
@@ -25,13 +22,21 @@ public class Node {
     private final LeaderSelectorStrategy strategy;
     private final List<Transaction> pendingTransactions = Collections.synchronizedList(new ArrayList<>());
     private final UniformReliableBroadcast urb;
+    private final int confusionStart;
+    private final int confusionDuration;
+
 
     // Mapping of Hashed Block has a Key and the Block
     private Blockchain blockchain;
 
     private final Queue<Block> proposeQueue = new ConcurrentLinkedQueue<>();
 
-    public Node(int id, int numNodes, LeaderSelectorStrategy strategy, UniformReliableBroadcast urb, int delta) {
+    public Node(int id, int numNodes, LeaderSelectorStrategy strategy,
+                UniformReliableBroadcast urb,
+                int delta,
+                int confusionStart,
+                int confusionDuration) {
+
         this.id = id;
         this.epoch = 1;
         this.numNodes = numNodes;
@@ -39,11 +44,15 @@ public class Node {
         this.urb = urb;
         this.delta = delta;
 
-        Block genesisBlock = BlockFactory.createGenesisBlock();
+        this.confusionStart = confusionStart;
+        this.confusionDuration = confusionDuration;
 
+        Block genesisBlock = BlockFactory.createGenesisBlock();
         this.blockchain = new Blockchain(genesisBlock, (numNodes / 2) + 1);
+
         urb.setListener(this::onDeliver);
     }
+
 
     /**
      * Checks the ID of the leader in the current round
@@ -155,8 +164,24 @@ public class Node {
      * @param msg the message that will be processed
      */
     private void onDeliver(Message msg) {
-        // TODO: Debug
-        System.out.printf("Node %d received %s\n", this.id, msg.toString());
+
+        // Se estamos na confusão  NÃO processamos, só guardamos
+        if (isInConfusion()) {
+            System.out.printf("Node %d is in confusion (epoch %d) → buffering %s\n",
+                    this.id, this.epoch, msg.toString());
+
+            if (msg.type == MessageType.Propose) {
+                proposeQueue.add(msg.getBlock());
+            }
+
+
+            return;
+        }
+
+        // Fora da confusão → processa normalmente (o teu código original)
+        System.out.printf("Node %d processing %s in epoch %d\n",
+                this.id, msg.toString(), this.epoch);
+
         switch (msg.type) {
             case Propose -> {
                 Block b = msg.getBlock();
@@ -164,7 +189,6 @@ public class Node {
                     blockchain.addBlock(b);
                     voteBlock(b);
                 }
-
             }
             case Vote -> {
                 Block b = msg.getBlock();
@@ -177,6 +201,7 @@ public class Node {
             }
         }
     }
+
 
     /**
      * Generates a given amount of random Transactions
@@ -193,5 +218,12 @@ public class Node {
             pendingTransactions.add(tx);
         }
     }
+
+
+    private boolean isInConfusion() {
+        return epoch >= confusionStart &&
+                epoch < confusionStart + confusionDuration;
+    }
+
 
 }

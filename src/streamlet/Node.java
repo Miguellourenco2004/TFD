@@ -26,8 +26,9 @@ public class Node {
     private final int confusionDuration;
 
 
+
     // Mapping of Hashed Block has a Key and the Block
-    private Blockchain blockchain;
+    Blockchain blockchain;
 
     private final Queue<Block> proposeQueue = new ConcurrentLinkedQueue<>();
 
@@ -51,6 +52,12 @@ public class Node {
         this.blockchain = new Blockchain(genesisBlock, (numNodes / 2) + 1);
 
         urb.setListener(this::onDeliver);
+
+
+        int urbPort = urb.getGroup().getPort();
+        int apiPort = urbPort + 1000;
+        new Thread(new ClientApiServer(this, apiPort)).start();
+        System.out.println("Node " + id + " Client on port " + apiPort);
     }
 
 
@@ -216,6 +223,27 @@ public class Node {
             String amount = String.valueOf(1 + (int) (Math.random() * 1000));
             Transaction tx = new Transaction(sender, receiver, id, amount);
             pendingTransactions.add(tx);
+        }
+    }
+
+
+    public boolean addTransaction(String amount) {
+        try {
+            int sender = this.id;
+            int receiver = this.id;
+            int txid = (int) (Math.random() * 1000000);
+
+            Transaction tx = new Transaction(sender, receiver, txid, amount);
+
+            pendingTransactions.add(tx);
+
+            System.out.println("Node " + id + " received new transaction: " + tx);
+
+            return true;
+
+        } catch (Exception e) {
+            System.err.println("Error adding transaction: " + e.getMessage());
+            return false;
         }
     }
 

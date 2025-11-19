@@ -87,4 +87,10 @@ public class UniformReliableBroadcast {
             urbBroadcast(msg);
         }
     }
+
+    public GroupCommunication getGroup() {
+        return gp;
+    }
+
+
 }

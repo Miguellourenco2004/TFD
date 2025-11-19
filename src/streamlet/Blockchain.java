@@ -171,4 +171,19 @@ public class Blockchain {
         return sb.toString();
     }
 
+    public List<Block> getFinalizedChain() {
+        List<Block> chain = new java.util.ArrayList<>();
+
+        Block current = finalizedHead;
+
+        while (current != null) {
+            chain.add(current);
+            current = getBlock(current.getParentHash());
+        }
+
+
+        Collections.reverse(chain);
+        return chain;
+    }
+
 }

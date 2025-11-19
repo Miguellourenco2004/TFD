@@ -1,6 +1,11 @@
 package client;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,12 +23,63 @@ public class Handler {
 	}
 
 	public boolean put(String ammount) {
-		// TODO: Send request to server
-		return true;
+
+        try (Socket socket = new Socket(server.getHostName(),server.getPort())) {
+            ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
+            ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
+
+            // send request put
+            Request req = Request.put(ammount);
+            out.writeObject(req);
+
+
+            Object response = in.readObject();
+            if (response instanceof Boolean b ) {
+                return b;
+            }
+
+        } catch (Exception e) {
+            System.err.println("Error: " + e.getMessage());
+        }
+
+
+        // TODO: Send request to server
+		return false;
 	}
 
+
+
+
 	public List<Block> get() {
-		// TODO: Send request to server
+        try (Socket socket = new Socket(server.getHostName(), server.getPort())){
+
+           ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
+           ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
+
+           // send Get
+            out.writeObject(Request.get());
+
+            Object response = in.readObject();
+
+            if ( response instanceof List<?> list ){
+
+                List<Block> blocks = new ArrayList<>();
+
+                for (Object o : list){
+                    if (o instanceof Block){
+                        blocks.add((Block) o);
+                    }
+
+                }
+                return blocks;
+            }
+
+
+
+        } catch (Exception e) {
+            System.err.println("ERROR on send GET: " + e.getMessage());
+        }
+        // TODO: Send request to server
 		return new ArrayList<Block>();
 	}
 }

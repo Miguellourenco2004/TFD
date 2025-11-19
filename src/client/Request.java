@@ -9,8 +9,8 @@ public class Request implements Serializable {
 		Put,
 	}
 
-	final RequestType type;
-	final Optional<String> payload;
+	public final RequestType type;
+	public final Optional<String> payload;
 
 	private Request(RequestType type, Optional<String> payload) {
 		this.type = type;

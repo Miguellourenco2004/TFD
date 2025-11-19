@@ -178,4 +178,10 @@ public class GroupCommunication {
     public void setListener(MessageListener listener) {
         this.listener = listener;
     }
+
+
+    public int getPort() {
+        return listenPort;
+    }
+
 }

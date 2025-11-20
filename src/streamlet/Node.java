@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
+import client.ClientApiServer;
 import entities.*;
 import streamlet.interfaces.LeaderSelectorStrategy;
 import urb.UniformReliableBroadcast;
@@ -25,18 +26,16 @@ public class Node {
     private final int confusionStart;
     private final int confusionDuration;
 
-
-
     // Mapping of Hashed Block has a Key and the Block
-    Blockchain blockchain;
+    public final Blockchain blockchain;
 
     private final Queue<Block> proposeQueue = new ConcurrentLinkedQueue<>();
 
     public Node(int id, int numNodes, LeaderSelectorStrategy strategy,
-                UniformReliableBroadcast urb,
-                int delta,
-                int confusionStart,
-                int confusionDuration) {
+            UniformReliableBroadcast urb,
+            int delta,
+            int confusionStart,
+            int confusionDuration) {
 
         this.id = id;
         this.epoch = 1;
@@ -53,13 +52,11 @@ public class Node {
 
         urb.setListener(this::onDeliver);
 
-
         int urbPort = urb.getGroup().getPort();
         int apiPort = urbPort + 1000;
         new Thread(new ClientApiServer(this, apiPort)).start();
         System.out.println("Node " + id + " Client on port " + apiPort);
     }
-
 
     /**
      * Checks the ID of the leader in the current round
@@ -172,7 +169,7 @@ public class Node {
      */
     private void onDeliver(Message msg) {
 
-        // Se estamos na confusão  NÃO processamos, só guardamos
+        // Se estamos na confusão NÃO processamos, só guardamos
         if (isInConfusion()) {
             System.out.printf("Node %d is in confusion (epoch %d) → buffering %s\n",
                     this.id, this.epoch, msg.toString());
@@ -181,11 +178,10 @@ public class Node {
                 proposeQueue.add(msg.getBlock());
             }
 
-
             return;
         }
 
-        // Fora da confusão → processa normalmente (o teu código original)
+        // Fora da confusão → processa normalmente
         System.out.printf("Node %d processing %s in epoch %d\n",
                 this.id, msg.toString(), this.epoch);
 
@@ -209,7 +205,6 @@ public class Node {
         }
     }
 
-
     /**
      * Generates a given amount of random Transactions
      * 
@@ -225,7 +220,6 @@ public class Node {
             pendingTransactions.add(tx);
         }
     }
-
 
     public boolean addTransaction(String amount) {
         try {
@@ -247,11 +241,9 @@ public class Node {
         }
     }
 
-
     private boolean isInConfusion() {
         return epoch >= confusionStart &&
                 epoch < confusionStart + confusionDuration;
     }
-
 
 }

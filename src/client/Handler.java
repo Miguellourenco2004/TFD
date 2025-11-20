@@ -1,11 +1,9 @@
 package client;
 
-import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
-import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,16 +13,16 @@ import entities.Block;
  * Handler
  */
 public class Handler {
-	InetSocketAddress server;
+    InetSocketAddress server;
 
-	public Handler(String hostname, int port) {
-		this.server = new InetSocketAddress(hostname, port);
+    public Handler(String hostname, int port) {
+        this.server = new InetSocketAddress(hostname, port);
 
-	}
+    }
 
-	public boolean put(String ammount) {
+    public boolean put(String ammount) {
 
-        try (Socket socket = new Socket(server.getHostName(),server.getPort())) {
+        try (Socket socket = new Socket(server.getHostName(), server.getPort())) {
             ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
             ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
 
@@ -32,9 +30,8 @@ public class Handler {
             Request req = Request.put(ammount);
             out.writeObject(req);
 
-
             Object response = in.readObject();
-            if (response instanceof Boolean b ) {
+            if (response instanceof Boolean b) {
                 return b;
             }
 
@@ -42,44 +39,34 @@ public class Handler {
             System.err.println("Error: " + e.getMessage());
         }
 
-
         // TODO: Send request to server
-		return false;
-	}
+        return false;
+    }
 
+    public List<Block> get() {
+        try (Socket socket = new Socket(server.getHostName(), server.getPort())) {
 
+            ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
+            ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
 
-
-	public List<Block> get() {
-        try (Socket socket = new Socket(server.getHostName(), server.getPort())){
-
-           ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
-           ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
-
-           // send Get
+            // send Get
             out.writeObject(Request.get());
 
             Object response = in.readObject();
-
-            if ( response instanceof List<?> list ){
-
+            if (response instanceof List<?> list) {
                 List<Block> blocks = new ArrayList<>();
-
-                for (Object o : list){
-                    if (o instanceof Block){
+                for (Object o : list) {
+                    if (o instanceof Block) {
                         blocks.add((Block) o);
                     }
-
                 }
                 return blocks;
             }
-
-
 
         } catch (Exception e) {
             System.err.println("ERROR on send GET: " + e.getMessage());
         }
         // TODO: Send request to server
-		return new ArrayList<Block>();
-	}
+        return new ArrayList<Block>();
+    }
 }

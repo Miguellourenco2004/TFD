@@ -10,6 +10,8 @@ import client.ClientApiServer;
 import entities.*;
 import streamlet.interfaces.LeaderSelectorStrategy;
 import urb.UniformReliableBroadcast;
+import util.BlockchainSerializer;
+import util.BlockchainVisualizer;
 
 public class Node {
 
@@ -98,6 +100,8 @@ public class Node {
         Message message = Message.propose(block, id, messageCount++);
         urb.urbBroadcast(message);
         blockchain.addBlock(block);
+        BlockchainSerializer.save(blockchain, id + "-blockchain.json");
+        BlockchainVisualizer.exportDot(blockchain, id + "-blockchain.dot");
     }
 
     /**
@@ -190,6 +194,8 @@ public class Node {
                 Block b = msg.getBlock();
                 if (b != null) {
                     blockchain.addBlock(b);
+                    BlockchainSerializer.save(blockchain, id + "-blockchain.json");
+                    BlockchainVisualizer.exportDot(blockchain, id + "-blockchain.dot");
                     voteBlock(b);
                 }
             }

@@ -16,6 +16,17 @@ MAIN_CLASS="streamlet.Streamlet"
 
 START_TIME=$(( ($(date +%s%3N) + (START_DELAY*1000)) ))
 
+## File Cleanup
+echo "Cleaning previous blockchain files..."
+
+for ((i=0; i<$NUM_NODES; i++)); do
+    rm -f "${i}-blockchain.json"
+    rm -f "${i}-blockchain.dot"
+    rm -f "${i}-blockchain.png"
+done
+
+echo "Cleanup complete."
+
 echo "Launching $NUM_NODES Streamlet nodes..."
 echo "Start time: $(date -d @$((START_TIME / 1000)))"
 

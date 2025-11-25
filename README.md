@@ -10,9 +10,6 @@
 * e suposto votar em proposes anyigos ou n?
 * receber vote de propose que nao recebi
 
-## Pa nos
-  * 
-
 * Phase 1:
 The first phase involves implementing the basic protocol without considering failures
 
@@ -20,16 +17,30 @@ The first phase involves implementing the basic protocol without considering fai
 The second phase consists of the fault-tolerant implementation of the protocol and its  
 demonstrator, with nodes being delayed, losing epochs, and having crash-recovery capabilities.
 
-## Compilar
+## Compile
 javac -d bin $(find src -name "*.java")
 
-## Correr
-java -cp bin tests.Node0
-java -cp bin tests.Node1
-java -cp bin tests.Node2
+## Runs 5 terminals
+All of this scripts will run 5 Nodes IDs (0, 1, 2, 3, 4) and they will use Ports (6000, 6001, 6002, 6003, 6004) with possibility to connect a Client to each
+Node on the respective Node Port + 1000;
+./run.sh      -> Only works on systems with gnome-terminal or x-terminal-emulator
+./run_mac.sh  -> Only works on MacOS systems
+./run_tmux.sh -> Only works on systems with tmux installed
 
-## Correr 5 terminais
-./run.sh
+## Running Client
+XXXXXX
+
+## Persistency
+Running the Project will generate 2 files per Node, NodeID-blockchain.json and Node-IDblockchain.dot
+For easier visualization we can run a program called "_Graphviz_" to generate a PNG from the .dot files
+To generate PNG run $dot -Tpng {NodeID}blockchain.dot -o  {NodeID}blockchain.png
+
+### Installing Graphviz
+To visualize the Blockchain has an image we need _Graphviz_
+
+#### Installing in Ubuntu:
+$sudo apt update
+$sudo apt install graphviz
 
 ## Organização temporaria
 comm -> GroupCommuncation (so tem sockets e best-effort-broadcast), nao sabe nada mais do que isto

@@ -181,9 +181,14 @@ public class Blockchain {
             current = getBlock(current.getParentHash());
         }
 
-
         Collections.reverse(chain);
         return chain;
     }
 
+    public List<Block> toList() {
+        return blocks.values()
+                .stream()
+                .map(bw -> bw.block)
+                .collect(Collectors.toList());
+    }
 }

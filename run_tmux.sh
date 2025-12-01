@@ -19,6 +19,17 @@ SESSION_NAME="streamlet"
 echo "Launching $NUM_NODES Streamlet nodes in tmux session '$SESSION_NAME'..."
 echo "Start time: $(date -d @$((START_TIME / 1000)))"
 
+## File Cleanup
+echo "Cleaning previous blockchain files..."
+
+for ((i=0; i<$NUM_NODES; i++)); do
+    rm -f "${i}-blockchain.json"
+    rm -f "${i}-blockchain.dot"
+    rm -f "${i}-blockchain.png"
+done
+
+echo "Cleanup complete."
+
 # Restart session if exists
 if tmux has-session -t "$SESSION_NAME" 2>/dev/null; then
     tmux kill-session -t "$SESSION_NAME"

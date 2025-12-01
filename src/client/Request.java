@@ -1,27 +1,27 @@
 package client;
 
 import java.io.Serializable;
-import java.util.Optional;
 
 public class Request implements Serializable {
+
 	public enum RequestType {
 		Get,
 		Put,
 	}
 
 	public final RequestType type;
-	public final Optional<String> payload;
+	public final String payload;
 
-	private Request(RequestType type, Optional<String> payload) {
+	private Request(RequestType type, String payload) {
 		this.type = type;
 		this.payload = payload;
 	}
 
 	public static Request get() {
-		return new Request(RequestType.Get, Optional.empty());
+		return new Request(RequestType.Get, null);
 	}
 
-	public static Request put(String ammount) {
-		return new Request(RequestType.Put, Optional.of(ammount));
+	public static Request put(String amount) {
+		return new Request(RequestType.Put, amount);
 	}
 }

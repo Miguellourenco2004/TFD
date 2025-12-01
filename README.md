@@ -9,19 +9,46 @@ Miguel Lourenço fc66202
 We developed the project using version 17, later versions will likely also work, but
 old ones will probably not.
 
-## Instructions for running
-To compile, run `javac -d bin $(find src -name "*.java")`
+* Phase 1:
+The first phase involves implementing the basic protocol without considering failures
 
 To launch 5 terminals there's a few options, depending on the system:
 - If tmux is available, run `run_tmux.sh`, outside of a tmux session.
 - If using gnome-terminal, one can use `run.sh`
 - On mac there's also `run_mac.sh`
 
-The problem with simply running `java ...` is that the processes need a common date for
-synchronization, which depends on the system.
+## Compile
+javac -d bin $(find src -name "*.java")
 
-## Limitations
-- There are still a few things that haven't been decided, since they mainly pertain to
-the second phase.
-- There are a few null pointer exceptions that appear during execution, but since it's
-probably related to the voting logic for the 2nd phase, we haven't looked into it yet.
+## Runs 5 terminals
+All of this scripts will run 5 Nodes IDs (0, 1, 2, 3, 4) and they will use Ports (6000, 6001, 6002, 6003, 6004) with possibility to connect a Client to each
+Node on the respective Node Port + 1000;
+./run.sh      -> Only works on systems with gnome-terminal or x-terminal-emulator
+./run_mac.sh  -> Only works on MacOS systems
+./run_tmux.sh -> Only works on systems with tmux installed
+
+## Running Client
+XXXXXX
+
+## Persistency
+Running the Project will generate 2 files per Node, NodeID-blockchain.json and Node-IDblockchain.dot
+For easier visualization we can run a program called "_Graphviz_" to generate a PNG from the .dot files
+To generate PNG run $dot -Tpng {NodeID}blockchain.dot -o  {NodeID}blockchain.png
+
+### Installing Graphviz
+To visualize the Blockchain has an image we need _Graphviz_
+
+#### Installing in Ubuntu:
+$sudo apt update
+$sudo apt install graphviz
+
+## Organização temporaria
+comm -> GroupCommuncation (so tem sockets e best-effort-broadcast), nao sabe nada mais do que isto
+urb -> UniformReliableBroadcast (so tem o urb), nao sabe nada de blocos nem nada disso recebe Message e envia Message
+entities -> Block, Transaction, etc.. so tem data types
+streamlet -> Node (classe central), Blockchain, Manager dos rounds, algum algoritmo para calcular leader cenas necessarias para a logica e consenso do streamlet
+tests -> onde estao classes com mains e cenas assim para fazermos testes e tentar correr coisas
+
+### Explicação da escolha do tipo para representar blockchain nos nodes
+Como o streamlet permite a criação de multiplos branches durante a execução é muito dificil se for uma lista acho que a melhor opção seria um mapa onde a Key é o ID do bloco e o Value é o bloco em si
+Agora nisto surge um problema que é perdermos a velocidade para procurar valores usando a ideia de chain, para isso eu estava a pensar talvez criar em simultâneo uma list e ir mantendo as duas ao mesmo tempo, ainda nao tenho a certeza se é a melhor ideia ou nao mas tambem ainda falta implementar um método para manter a blockchain persistente

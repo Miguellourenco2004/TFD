@@ -1,21 +1,21 @@
-# Projeto TFD
+# README
 
-# Questions
-## Po stor
-* Definição da blockchain, paper vs enunciado
-* Echo é dumb
-* timeouts?
-* Como éq funciona a sincronização temporal dos epochs, sem haver um processo central.
-* whats the deal with Get block
-* e suposto votar em proposes anyigos ou n?
-* receber vote de propose que nao recebi
+## Group nº2
+Diogo Carolino fc58169
+Afonso Topa fc58248
+Miguel Lourenço fc66202
+
+## Java version
+We developed the project using version 17, later versions will likely also work, but
+old ones will probably not.
 
 * Phase 1:
 The first phase involves implementing the basic protocol without considering failures
 
-* Phase 2:
-The second phase consists of the fault-tolerant implementation of the protocol and its  
-demonstrator, with nodes being delayed, losing epochs, and having crash-recovery capabilities.
+To launch 5 terminals there's a few options, depending on the system:
+- If tmux is available, run `run_tmux.sh`, outside of a tmux session.
+- If using gnome-terminal, one can use `run.sh`
+- On mac there's also `run_mac.sh`
 
 ## Compile
 javac -d bin $(find src -name "*.java")

@@ -68,6 +68,15 @@ public class Blockchain {
         blocks.put(block.hash(), bw);
     }
 
+    public void addSyncedBlock(Block block) {
+        if (blocks.containsKey(block.hash())) {
+            return;
+        }
+        BlockWrapper bw = new BlockWrapper(block);
+        bw.notarize();
+        blocks.put(block.hash(), bw);
+    }
+
     public synchronized void vote(Block block) {
         // TBD: Do we assume that if a block is notarized,
         // the whole chain is?

@@ -73,6 +73,8 @@ done
 # Command on a SINGLE line
 CLIENT_CMD="cd '$PROJECT_DIR' && java -cp '$CLASS_PATH' $CLIENT_CLASS 127.0.0.1:7000"
 
+echo "Comando para o Nó $i: $CMD"
+
 if [[ "$OSTYPE" == "darwin"* ]]; then
     echo "Launching Client connected to Node 0..."
     osascript -e "tell application \"Terminal\" to do script \"$CLIENT_CMD\"" > /dev/null

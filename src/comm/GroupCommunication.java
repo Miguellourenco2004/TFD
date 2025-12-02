@@ -21,6 +21,9 @@ public class GroupCommunication {
 
     private final String id;
     private final int listenPort;
+
+
+
     private final Map<String, InetSocketAddress> peers = new HashMap<>();
     private final ExecutorService receiverThreads = Executors.newCachedThreadPool();
     private MessageListener listener;
@@ -182,6 +185,11 @@ public class GroupCommunication {
 
     public int getPort() {
         return listenPort;
+    }
+
+
+    public Map<String, InetSocketAddress> getPeers() {
+        return peers;
     }
 
 }

@@ -22,14 +22,12 @@ public class Streamlet {
             System.exit(1);
         }
 
-
         n = Integer.parseInt(args[0]);
         delta = Integer.parseInt(args[1]);
         id = Integer.parseInt(args[2]);
         long startTime = Long.parseLong(args[3]);
         int confusionStart = Integer.parseInt(args[4]);
         int confusionDuration = Integer.parseInt(args[5]);
-
 
         System.out.printf("Starting node %d of %d with delta %d%n", id, n, delta);
 
@@ -44,12 +42,13 @@ public class Streamlet {
         }
 
         UniformReliableBroadcast urb = new UniformReliableBroadcast(String.valueOf(id), gp);
-       //  Node node = new Node(id, n, strategy, urb, delta);
-        Node node = new Node(id, n, strategy, urb, delta, confusionStart, confusionDuration);
+
+
+        Node node = new Node(id, n, strategy, urb, delta, confusionStart, confusionDuration,startTime);
 
         System.out.println("Node " + id + " waiting to start at: " + new Date(startTime));
 
-        // Waits  until a given time to start
+
         while (System.currentTimeMillis() < startTime) {
             try {
                 Thread.sleep(200);
@@ -60,15 +59,58 @@ public class Streamlet {
             }
         }
 
-        System.out.println("Node " + id + " starting now at: " + new Date());
+        System.out.println("Node " + id + " starting/resuming now at: " + new Date());
+
+        // Recovery de Épocas
+
+
+        long epochDuration = 2L * delta * 1000;
+        long now = System.currentTimeMillis();
+        long timeSinceStart = now - startTime;
+
+        if (timeSinceStart > 0) {
+            // ACalcular a época atual baseada no tempo decorrido
+
+            int expectedEpoch = (int) (timeSinceStart / epochDuration) + 1;
+
+            // Se a época temporal for maior que a época recuperada da blockchain, avançamos
+
+            if (expectedEpoch > node.getEpoch()) {
+                System.out.printf("Time Sync: Node epoch %d is behind time. Jumping to epoch %d%n",
+                        node.getEpoch(), expectedEpoch);
+                node.setEpoch(expectedEpoch);
+            }
+
+
+            // Calculamos quanto tempo já passou na época atual e quanto falta para a próxima
+            long timeIntoCurrentEpoch = timeSinceStart % epochDuration;
+            long timeToWait = epochDuration - timeIntoCurrentEpoch;
+
+            System.out.printf("Clock Sync: Waiting %d ms to align with next epoch boundary...%n", timeToWait);
+
+            try {
+                Thread.sleep(timeToWait);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.out.println("Interrupted during clock sync");
+                return;
+            }
+        }
+
+
+        System.out.println("Node " + id + " entering main loop at epoch " + node.getEpoch());
 
         // Creates a Thread for the node
         Thread nodeThread = new Thread(() -> {
             while (true) {
                 try {
+
                     node.generateRandomTransactions(10);
                     node.startRound();
-                    Thread.sleep(2 * delta * 1000);
+
+                    // Espera pela duração da época agora já estamos alinhados
+                    Thread.sleep(epochDuration);
+
                 } catch (InterruptedException e) {
                     System.out.println("Node " + id + " interrupted, shutting down.");
                     Thread.currentThread().interrupt();
@@ -90,8 +132,7 @@ public class Streamlet {
 
     /**
      * Prints a countdown of a given amount of seconds in the console
-     * 
-     * @param countdownSeconds amount of seconds to be printed
+     * * @param countdownSeconds amount of seconds to be printed
      */
     private static void countdownStartup(int countdownSeconds) {
         System.out.println("System starting in:");

@@ -27,6 +27,7 @@ public class Node {
     private final UniformReliableBroadcast urb;
     private final int confusionStart;
     private final int confusionDuration;
+    long startTime;
 
     // Mapping of Hashed Block has a Key and the Block
     public final Blockchain blockchain;
@@ -37,7 +38,7 @@ public class Node {
             UniformReliableBroadcast urb,
             int delta,
             int confusionStart,
-            int confusionDuration) {
+            int confusionDuration, long startTime) {
 
         this.id = id;
         this.epoch = 1;
@@ -45,6 +46,7 @@ public class Node {
         this.strategy = strategy;
         this.urb = urb;
         this.delta = delta;
+        this.startTime = startTime;
 
         this.confusionStart = confusionStart;
         this.confusionDuration = confusionDuration;
@@ -58,6 +60,26 @@ public class Node {
         int apiPort = urbPort + 1000;
         new Thread(new ClientApiServer(this, apiPort)).start();
         System.out.println("Node " + id + " Client on port " + apiPort);
+
+
+        long now = System.currentTimeMillis();
+
+        if (System.currentTimeMillis() > startTime) {
+            System.out.println("Node " + id + " detected late start. Attempting recovery...");
+
+
+            long epochDuration = 2L * delta * 1000;
+            long timeSinceStart = System.currentTimeMillis() - startTime;
+            this.epoch = (int) (timeSinceStart / epochDuration) + 1;
+
+            System.out.println("Recovery: Fast-forwarded to epoch " + this.epoch + " based on clock.");
+
+
+            synchronizeWithPeers();
+        } else {
+
+            System.out.println("Node " + id + " starting fresh (Initial Boot). No sync needed.");
+        }
     }
 
     /**
@@ -251,5 +273,85 @@ public class Node {
         return epoch >= confusionStart &&
                 epoch < confusionStart + confusionDuration;
     }
+
+
+
+
+
+
+    // Em src/streamlet/Node.java
+
+// ... (outros métodos) ...
+
+    private void synchronizeWithPeers() {
+        System.out.println("Node " + id + " checking for existing blockchain network...");
+
+        var peers = urb.getGroup().getPeers();
+
+
+        System.out.println("DEBUG: Found " + peers.size() + " peers in config.");
+
+        for (var peer :  peers.values()) {
+            // Ignora o próprio nó
+            if (peer.getPort() == urb.getGroup().getPort()) {
+
+                continue;
+            }
+
+            try {
+                int apiPort = peer.getPort() + 1000;
+                System.out.println("Asking peer " + peer.getHostName() + ":" + apiPort + " for blockchain...");
+
+                client.Handler h = new client.Handler(peer.getHostName(), apiPort);
+
+
+                System.out.println("Calling handler.get()...");
+
+                java.util.List<entities.Block> chain = h.get();
+
+
+                if (chain == null) {
+                    System.out.println(" handler.get() returned NULL (Timeout or Error).");
+                } else if (chain.isEmpty()) {
+                    System.out.println(" handler.get() returned EMPTY list.");
+                } else {
+                    System.out.println("handler.get() returned " + chain.size() + " blocks. SUCCESS!");
+                }
+
+                if (chain != null && !chain.isEmpty()) {
+                    System.out.println("Recovered " + chain.size() + " blocks from peer!");
+
+                    for (entities.Block b : chain) {
+                        this.blockchain.addSyncedBlock(b);
+                        if (b.getEpoch() >= this.epoch) {
+                            this.epoch = b.getEpoch() + 1;
+                        }
+                    }
+
+
+                    return;
+                }
+            } catch (Exception e) {
+                // DEBUG: Ver qual foi o erro exato
+                System.out.println(" Exception communicating with peer: " + e.getMessage());
+                // e.printStackTrace(); // Descomenta se quiseres ver o stack trace completo
+                System.out.println("Peer unavailable, trying next...");
+            }
+        }
+        System.out.println("No blockchain found in peers (All returned null/empty or failed). Starting from Genesis.");
+    }
+
+    // Em streamlet/Node.java
+
+    public int getEpoch() {
+        return this.epoch;
+    }
+
+    public void setEpoch(int e) {
+        if (e > this.epoch) {
+            this.epoch = e;
+        }
+    }
+
 
 }

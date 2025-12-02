@@ -46,6 +46,8 @@ public class Handler {
     public List<Block> get() {
         try (Socket socket = new Socket(server.getHostName(), server.getPort())) {
 
+            socket.setSoTimeout(2000);
+
             ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
             ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
 

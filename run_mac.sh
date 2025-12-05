@@ -5,8 +5,8 @@
 NUM_NODES=5
 CONSENSUS_THRESHOLD=2
 START_DELAY=10
-CONFUSION_START=0
-CONFUSION_DURATION=0
+CONFUSION_START=4
+CONFUSION_DURATION=10
 
 # Paths
 PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -71,7 +71,7 @@ done
 
 # 4. Launch Client
 # Command on a SINGLE line
-CLIENT_CMD="cd '$PROJECT_DIR' && java -cp '$CLASS_PATH' $CLIENT_CLASS 127.0.0.1:7000"
+CLIENT_CMD="cd '$PROJECT_DIR' && java -cp '$CLASS_PATH' $CLIENT_CLASS 127.0.0.1:7001"
 
 echo "Comando para o Nó $i: $CMD"
 

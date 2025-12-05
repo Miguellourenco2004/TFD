@@ -69,11 +69,10 @@ public class Streamlet {
         long timeSinceStart = now - startTime;
 
         if (timeSinceStart > 0) {
-            // ACalcular a época atual baseada no tempo decorrido
 
             int expectedEpoch = (int) (timeSinceStart / epochDuration) + 1;
 
-            // Se a época temporal for maior que a época recuperada da blockchain, avançamos
+
 
             if (expectedEpoch > node.getEpoch()) {
                 System.out.printf("Time Sync: Node epoch %d is behind time. Jumping to epoch %d%n",
@@ -82,7 +81,7 @@ public class Streamlet {
             }
 
 
-            // Calculamos quanto tempo já passou na época atual e quanto falta para a próxima
+
             long timeIntoCurrentEpoch = timeSinceStart % epochDuration;
             long timeToWait = epochDuration - timeIntoCurrentEpoch;
 

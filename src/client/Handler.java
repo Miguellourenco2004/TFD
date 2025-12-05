@@ -54,6 +54,8 @@ public class Handler {
             // send Get
             out.writeObject(Request.get());
 
+            out.flush();
+
             Object response = in.readObject();
             if (response instanceof List<?> list) {
                 List<Block> blocks = new ArrayList<>();

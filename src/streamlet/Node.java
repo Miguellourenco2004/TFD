@@ -278,21 +278,14 @@ public class Node {
 
 
 
-
-    // Em src/streamlet/Node.java
-
-// ... (outros métodos) ...
-
     private void synchronizeWithPeers() {
         System.out.println("Node " + id + " checking for existing blockchain network...");
 
         var peers = urb.getGroup().getPeers();
 
 
-        System.out.println("DEBUG: Found " + peers.size() + " peers in config.");
-
         for (var peer :  peers.values()) {
-            // Ignora o próprio nó
+
             if (peer.getPort() == urb.getGroup().getPort()) {
 
                 continue;
@@ -305,18 +298,10 @@ public class Node {
                 client.Handler h = new client.Handler(peer.getHostName(), apiPort);
 
 
-                System.out.println("Calling handler.get()...");
-
                 java.util.List<entities.Block> chain = h.get();
 
 
-                if (chain == null) {
-                    System.out.println(" handler.get() returned NULL (Timeout or Error).");
-                } else if (chain.isEmpty()) {
-                    System.out.println(" handler.get() returned EMPTY list.");
-                } else {
-                    System.out.println("handler.get() returned " + chain.size() + " blocks. SUCCESS!");
-                }
+
 
                 if (chain != null && !chain.isEmpty()) {
                     System.out.println("Recovered " + chain.size() + " blocks from peer!");
@@ -332,16 +317,16 @@ public class Node {
                     return;
                 }
             } catch (Exception e) {
-                // DEBUG: Ver qual foi o erro exato
+
                 System.out.println(" Exception communicating with peer: " + e.getMessage());
-                // e.printStackTrace(); // Descomenta se quiseres ver o stack trace completo
-                System.out.println("Peer unavailable, trying next...");
+
+
             }
         }
-        System.out.println("No blockchain found in peers (All returned null/empty or failed). Starting from Genesis.");
+
     }
 
-    // Em streamlet/Node.java
+
 
     public int getEpoch() {
         return this.epoch;

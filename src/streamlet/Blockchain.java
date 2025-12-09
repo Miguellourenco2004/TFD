@@ -82,9 +82,14 @@ public class Blockchain {
         // the whole chain is?
         String hash = block.hash();
         BlockWrapper parentBw = blocks.get(block.getParentHash());
-        if (parentBw != null && longestNotarized().contains(parentBw.block)) {
-            blocks.get(hash).vote();
+        if (parentBw == null || !longestNotarized().contains(parentBw.block)) {
+			return;
         }
+		BlockWrapper bw = blocks.get(hash);
+		if (bw != null) {
+            blocks.get(hash).vote();
+		}
+
     }
 
     public List<Block> longestNotarized() {

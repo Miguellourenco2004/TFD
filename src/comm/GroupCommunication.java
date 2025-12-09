@@ -22,8 +22,7 @@ public class GroupCommunication {
     private final String id;
     private final int listenPort;
 
-
-
+    private final Map<String, Boolean> alive = new HashMap<>();
     private final Map<String, InetSocketAddress> peers = new HashMap<>();
     private final ExecutorService receiverThreads = Executors.newCachedThreadPool();
     private MessageListener listener;
@@ -74,6 +73,7 @@ public class GroupCommunication {
                 String ip = parts[0];
                 int port = Integer.parseInt(parts[1]);
                 peers.put(String.valueOf(idCounter), new InetSocketAddress(ip, port));
+				alive.put(String.valueOf(idCounter), true);
                 idCounter++;
             }
         }
@@ -135,7 +135,7 @@ public class GroupCommunication {
     public void sendToAll(Message message) {
         for (Map.Entry<String, InetSocketAddress> entry : peers.entrySet()) {
             if (!entry.getKey().equals(id)) { // skip self
-                sendMessage(entry.getValue(), message);
+                sendMessage(entry.getKey(), entry.getValue(), message);
             }
         }
     }
@@ -147,13 +147,19 @@ public class GroupCommunication {
      * @param address the InetSocketAddress of the peer
      * @param message the message to send
      */
-    private void sendMessage(InetSocketAddress address, Message message) {
+    private void sendMessage(String id, InetSocketAddress address, Message message) {
         try (Socket socket = new Socket(address.getAddress(), address.getPort());
                 ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream())) {
             out.writeObject(message);
             out.flush();
+			if (!alive.get(id)) {
+				alive.put(id, true);
+			}
         } catch (IOException e) {
-            System.out.println("Failed to send to " + address);
+			if (alive.get(id)) {
+				System.out.println("Failed to send to " + address);
+				alive.put(id, false);
+			}
         }
     }
 

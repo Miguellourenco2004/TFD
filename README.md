@@ -9,9 +9,6 @@ Miguel Lourenço fc66202
 We developed the project using version 17, later versions will likely also work, but
 old ones will probably not.
 
-* Phase 1:
-The first phase involves implementing the basic protocol without considering failures
-
 To launch 5 terminals there's a few options, depending on the system:
 - If tmux is available, run `run_tmux.sh`, outside of a tmux session.
 - If using gnome-terminal, one can use `run.sh`

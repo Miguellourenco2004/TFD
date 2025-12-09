@@ -181,11 +181,12 @@ public class Node {
         }
 
         // Fora da confusão → processa normalmente
-        System.out.printf("Node %d processing %s in epoch %d\n",
-                this.id, msg.toString(), this.epoch);
 
         switch (msg.type) {
             case Propose -> {
+				System.out.printf("Node %d processing %s in epoch %d\n",
+					this.id, msg.toString(), this.epoch);
+
                 Block b = msg.getBlock();
                 if (b != null) {
                     blockchain.addBlock(b);

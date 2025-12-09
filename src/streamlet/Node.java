@@ -103,9 +103,7 @@ public class Node {
         // from previous epochs
         if (id == leaderID) {
             proposeBlock();
-        } else {
-            voteBlock();
-        }
+		}
         epoch++;
     }
 
@@ -140,22 +138,6 @@ public class Node {
         return transactions;
     }
 
-    // NOT BEING USED CURRENTLY
-    /**
-     * Votes on a block from the propose queue
-     */
-    private void voteBlock() {
-        Block newBlock = getPropose();
-        if (newBlock == null)
-            return;
-
-        if (blockchain.shouldVote(newBlock)) {
-            Message msg = Message.vote(newBlock, id, messageCount++);
-            urb.urbBroadcast(msg);
-            blockchain.vote(newBlock);
-        }
-    }
-
     /**
      * Votes on a given block if it is supposed to vote
      * 
@@ -172,15 +154,6 @@ public class Node {
             urb.urbBroadcast(msg);
             blockchain.vote(block);
         }
-    }
-
-    /**
-     * Gets a propose block from the queue
-     * 
-     * @return the propose block
-     */
-    private Block getPropose() {
-        return proposeQueue.poll(); // acho qeu fica mais simples
     }
 
     /**

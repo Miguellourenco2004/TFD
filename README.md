@@ -1,7 +1,7 @@
 
 # Streamlet Consensus Implementation
 
-## Group #2
+
 * **Diogo Carolino** (fc58169)
 * **Afonso Topa** (fc58248)
 * **Miguel Lourenço** (fc66202)
